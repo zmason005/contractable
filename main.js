@@ -70,12 +70,18 @@ function mobileLog(msg) {
   console.error(msg);
 }
 
-// Anonymous usage analytics (Umami). Never sends guesses or any player text.
+// Anonymous usage analytics (PostHog cookieless; Umami temporarily in parallel). Never sends guesses or any player text.
 // Safe if the script is blocked or hasn't loaded: it simply does nothing.
 function track(eventName, data) {
+  // Umami: temporary, delete this block once its data has been exported.
   try {
     if (window.umami && typeof window.umami.track === "function") {
       window.umami.track(eventName, data);
+    }
+  } catch (e) { /* analytics must never break the game */ }
+  try {
+    if (window.posthog && typeof window.posthog.capture === "function") {
+      window.posthog.capture(eventName, data);
     }
   } catch (e) { /* analytics must never break the game */ }
 }

@@ -18,7 +18,48 @@
   <meta name="twitter:description" content="A free daily word puzzle for Grade 2 UEB contracted braille. Wordle-style gameplay built for braille display and screen reader users." />
 
   <link rel="stylesheet" href="styles.css" />
+  <!-- Umami (temporary, kept only until its data has been exported; then delete this line) -->
   <script defer src="https://cloud.umami.is/script.js" data-website-id="12a804fe-1995-4450-b13d-093c9c876c26"></script>
+  <!-- Anonymous analytics (PostHog, cookieless: nothing is stored in the browser).
+       No autocapture, no session recording; only the named game events in main.js. -->
+  <script>
+  (function (doc, ph) {
+    if (ph.__SV) return;
+    window.posthog = ph;
+    ph._i = [];
+    ph.init = function (token, config, name) {
+      var s = doc.createElement("script");
+      s.type = "text/javascript";
+      s.crossOrigin = "anonymous";
+      s.async = true;
+      s.src = config.api_host.replace(".i.posthog.com", "-assets.i.posthog.com") + "/static/array.js";
+      var first = doc.getElementsByTagName("script")[0];
+      first.parentNode.insertBefore(s, first);
+      var target = ph;
+      if (name !== undefined) { target = ph[name] = []; } else { name = "posthog"; }
+      // Calls made before the library loads are queued and replayed once it arrives.
+      ["capture", "register", "set_config", "opt_in_capturing", "opt_out_capturing"].forEach(function (m) {
+        target[m] = function () {
+          target.push([m].concat(Array.prototype.slice.call(arguments, 0)));
+        };
+      });
+      ph._i.push([token, config, name]);
+    };
+    ph.__SV = 1;
+  })(document, window.posthog || []);
+
+  posthog.init("phc_oMdJF3vSEukaNhrnfXuEyGE7QUkentbXwEnUffFtY5mb", {
+    api_host: "https://us.i.posthog.com",
+    defaults: "2026-08-30",
+    cookieless_mode: "always",
+    autocapture: false,
+    capture_pageleave: false,
+    capture_heatmaps: false,
+    capture_dead_clicks: false,
+    disable_session_recording: true,
+    disable_surveys: true
+  });
+  </script>
 </head>
 
 <body>
