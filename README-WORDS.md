@@ -86,6 +86,17 @@ This skips every check above. Entry format:
 
 Use a unique `id`, and a comma between entries with none after the last one. Run the checklist below afterward.
 
+## Print words only: new-print-words.txt
+
+Type **one print word per line** in `new-print-words.txt` and commit it to `main`. The **Import Print Words** workflow translates each word to Grade 2 UEB with liblouis, then runs the same checks as above. You can also start it from **Actions**.
+
+Rejected lines stay in the file with a reason. Two warnings can appear in addition to those checks:
+
+- `malformed line`: more than one word on the line
+- `letters only`: numbers, apostrophes, hyphens or other non-letters
+
+To retry, fix the print word and commit. Old braille and `# reason` text are ignored, so you do not have to delete them. An empty file means every word was accepted.
+
 ## Important: changing the list changes the daily words
 
 The daily word comes from a shuffle seeded by date and by the whole list. Adding or removing any word reshuffles the schedule, including today's word, and players with saved guesses for today may see them replayed against a new target. Add words right after the daily rollover when you can.
