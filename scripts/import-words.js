@@ -16,7 +16,8 @@ const path = require("path");
 const { isProperNoun } = require("./proper-nouns.js");
 
 const ROOT = path.resolve(__dirname, "..");
-const WORDS_TXT_PATH = path.join(ROOT, "new-words.txt");
+// WORDS_FILE lets translate-words.py hand over its own temporary batch.
+const WORDS_TXT_PATH = path.resolve(ROOT, process.env.WORDS_FILE || "new-words.txt");
 const DAILY_WORD_JSON_PATH = path.join(ROOT, "daily-word4.json");
 
 const BRAILLE_CELL_RE = /^[\u2800-\u28FF]{5}$/;

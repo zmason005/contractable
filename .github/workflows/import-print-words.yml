@@ -1,0 +1,50 @@
+name: Import Print Words
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - new-print-words.txt
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      # python3-louis is only available through apt and installs into the
+      # system Python, so this job does not use actions/setup-python.
+      - name: Install liblouis (system Python bindings)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-louis liblouis-data
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Translate and import
+        id: import
+        run: /usr/bin/python3 scripts/translate-words.py
+
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          if git diff --quiet -- daily-word4.json new-print-words.txt; then
+            echo "No changes to commit."
+            exit 0
+          fi
+
+          git add daily-word4.json new-print-words.txt
+          git commit -m "Import ${{ steps.import.outputs.accepted_count }} print word(s), reject ${{ steps.import.outputs.rejected_count }}"
+          git push
