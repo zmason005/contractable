@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex" />
+  <title>DEMO – Contractable – A Daily Contracted Braille Word Game</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Contractable is a free daily word puzzle for Grade 2 UEB contracted braille. Wordle-style gameplay built for braille display and screen reader users." />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Contractable – A Daily Contracted Braille Word Game" />
+  <meta property="og:description" content="A free daily word puzzle for Grade 2 UEB contracted braille. Wordle-style gameplay built for braille display and screen reader users." />
+  <meta property="og:url" content="https://contractable.braillefirst.com/" />
+  <meta property="og:site_name" content="Contractable" />
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Contractable – A Daily Contracted Braille Word Game" />
+  <meta name="twitter:description" content="A free daily word puzzle for Grade 2 UEB contracted braille. Wordle-style gameplay built for braille display and screen reader users." />
+
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    #sub-preview { display: grid; grid-auto-flow: column; grid-template-rows: auto auto; justify-content: center; column-gap: .5rem; row-gap: .3rem; margin-top: 1rem; overflow-x: auto; }
+    .sub-cell { grid-row: 1; display: grid; grid-template: repeat(3, .55rem) / repeat(2, .55rem); grid-auto-flow: column; gap: .2rem; justify-content: center; min-width: 2.2rem; }
+    .sub-dot { border-radius: 50%; background: #442222; }
+    .sub-dot.on { background: #fff; }
+    .sub-label { grid-row: 2; text-align: center; color: #ffd700; padding-top: .25rem; border-top: 2px solid transparent; }
+    .sub-label.pending { color: #bbb; font-size: .75rem; max-width: 2.6rem; }
+    .sub-label.multi { border-top-color: #ffd700; }
+    .sub-under { position: relative; height: 2.6em; pointer-events: none; }
+    .sub-under .sub-label { position: absolute; top: 0; box-sizing: border-box; line-height: 1.15; }
+    .sub-under .sub-label.pending { max-width: none; }
+    #sub-toggle-wrap { margin-top: .75rem; text-align: center; }
+    #sub-toggle { font: inherit; font-family: sans-serif; font-size: .9rem; background: #000; color: #fff; border: .08rem solid #777; padding: .35em .9em; cursor: pointer; }
+    #sub-toggle[data-on="true"] { border: .125rem solid #FFC107; font-weight: bold; }
+    body:not(.subs-on) #sub-preview, body:not(.subs-on) .sub-under { display: none; }
+  </style>
+</head>
+
+<body>
+  <div class="app-container">
+    <p>Demo copy: print subtitles toggle.</p>
+
+    <h1
+      aria-label="CONTRACTABLE"
+      aria-braillelabel="⠠⠠⠒⠞⠗⠁⠉⠞⠁⠃⠇⠑"
+    >
+      <span id="heading-cells" aria-hidden="true"></span>
+    </h1>
+
+    <div id="instructions-toggle-wrap">
+      <button
+        id="instructions-btn"
+        class="instructions-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="instructions-panel"
+      >Show Instructions</button>
+    </div>
+
+    <section id="instructions-panel" hidden aria-labelledby="instructions-btn">
+      <p>
+        Guess the daily Braille word in six tries. Enter a 5-cell Braille word,
+        then use the feedback from each guess to solve the puzzle. You can type
+        letters or braille.
+      </p>
+      <p>
+        Each row on the gameboard shows three groups:
+      </p>
+      <ul>
+        <li><span aria-hidden="true">⠉⠕⠗⠗⠑⠉⠞</span> correct: dots that are in the answer</li>
+        <li><span aria-hidden="true">⠛⠥</span> guess: your guess</li>
+        <li><span aria-hidden="true">⠺⠗⠰⠛</span> wrong: dots that are not in the answer</li>
+      </ul>
+      <p>
+        The correct and wrong groups build up across guesses. Your guess does not.
+      </p>
+      <p>
+        Think in Braille dots, not letters.
+      </p>
+
+      <h2>Valid word types</h2>
+      <ul>
+        <li>Common nouns: anchor, garlic, pillow</li>
+        <li>Base-form verbs: adopt, solve, switch</li>
+        <li>Adjectives: angry, silent, sticky</li>
+        <li>Words ending in -ed: learned, trained</li>
+        <li>Words ending in -ing: running, writing</li>
+        <li>Comparatives and superlatives: closer, biggest</li>
+        <li>Adverbs ending in -ly: slowly, rarely</li>
+        <li>Words for a person who does something: player, actor</li>
+      </ul>
+
+      <h2>Invalid word types</h2>
+      <ul>
+        <li>Plurals ending in -s or -es</li>
+        <li>Verbs ending in -s: allows, belongs</li>
+        <li>Proper nouns:
+          <ul>
+            <li>Places: boston, texas, tokyo</li>
+            <li>Surnames and first names: anderson, wagner, hoover</li>
+            <li>Days: monday, friday, sunday</li>
+            <li>Brand-like words: jaguar, casper</li>
+          </ul>
+        </li>
+        <li>Nationality, language, ethnic and religious labels: german, jewish, asian</li>
+        <li>Profanity and mild expletives</li>
+        <li>Violence, crime and hate terms</li>
+        <li>Names of medications: xanax, paxil, insulin</li>
+      </ul>
+
+      <button
+        type="button"
+        class="instructions-toggle"
+        aria-expanded="true"
+        aria-controls="instructions-panel"
+      >Hide Instructions</button>
+    </section>
+
+    <div id="game-board" aria-live="polite">
+      <div
+        id="header"
+        class="row"
+        role="text"
+        aria-label="correct, guess, wrong"
+        aria-braillelabel="⠉⠕⠗⠗⠑⠉⠞⠀⠛⠥⠑⠎⠎⠀⠺⠗⠰⠛"
+      ></div>
+    </div>
+
+    <div id="status" tabindex="-1" hidden></div>
+
+    <div id="controls">
+      <label id="guess-label" for="guess-input" aria-hidden="true">⠛⠥⠑⠎⠎</label>
+
+      <input
+        id="guess-input"
+        type="text"
+        aria-label="guess"
+        aria-braillelabel="⠛⠥⠑⠎⠎"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+      />
+
+      <button
+        id="submit-btn"
+        aria-label="submit"
+        aria-braillelabel="⠎⠥⠃⠍⠊⠞"
+      >⠎⠥⠃⠍⠊⠞</button>
+    </div>
+
+    <div id="mode-toggle-wrap" role="group" aria-label="Entry mode">
+      <button class="mode-btn" type="button" data-mode="standard" aria-pressed="true">Standard</button>
+      <button class="mode-btn" type="button" data-mode="sixkey" aria-pressed="false">6-key</button>
+      <button class="mode-btn" type="button" data-mode="tappable" aria-pressed="false">Tappable dot</button>
+    </div>
+
+    <!-- 6-KEY MODE: keyboard / braille-display chord entry. The cells are a
+         read-only visual preview (aria-hidden); changes are announced
+         through #sixkey-live instead. -->
+    <div id="sixkey-controls" hidden>
+      <div
+        id="sixkey-cells"
+        role="group"
+        aria-label="Six-key braille entry"
+        aria-describedby="sixkey-help"
+        tabindex="0"
+      >
+        <span class="cell" data-cell="0" aria-hidden="true">
+          <span class="dot dot-1" data-cell="0" data-dot="1"></span>
+          <span class="dot dot-2" data-cell="0" data-dot="2"></span>
+          <span class="dot dot-3" data-cell="0" data-dot="3"></span>
+          <span class="dot dot-4" data-cell="0" data-dot="4"></span>
+          <span class="dot dot-5" data-cell="0" data-dot="5"></span>
+          <span class="dot dot-6" data-cell="0" data-dot="6"></span>
+        </span>
+
+        <span class="cell" data-cell="1" aria-hidden="true">
+          <span class="dot dot-1" data-cell="1" data-dot="1"></span>
+          <span class="dot dot-2" data-cell="1" data-dot="2"></span>
+          <span class="dot dot-3" data-cell="1" data-dot="3"></span>
+          <span class="dot dot-4" data-cell="1" data-dot="4"></span>
+          <span class="dot dot-5" data-cell="1" data-dot="5"></span>
+          <span class="dot dot-6" data-cell="1" data-dot="6"></span>
+        </span>
+
+        <span class="cell" data-cell="2" aria-hidden="true">
+          <span class="dot dot-1" data-cell="2" data-dot="1"></span>
+          <span class="dot dot-2" data-cell="2" data-dot="2"></span>
+          <span class="dot dot-3" data-cell="2" data-dot="3"></span>
+          <span class="dot dot-4" data-cell="2" data-dot="4"></span>
+          <span class="dot dot-5" data-cell="2" data-dot="5"></span>
+          <span class="dot dot-6" data-cell="2" data-dot="6"></span>
+        </span>
+
+        <span class="cell" data-cell="3" aria-hidden="true">
+          <span class="dot dot-1" data-cell="3" data-dot="1"></span>
+          <span class="dot dot-2" data-cell="3" data-dot="2"></span>
+          <span class="dot dot-3" data-cell="3" data-dot="3"></span>
+          <span class="dot dot-4" data-cell="3" data-dot="4"></span>
+          <span class="dot dot-5" data-cell="3" data-dot="5"></span>
+          <span class="dot dot-6" data-cell="3" data-dot="6"></span>
+        </span>
+
+        <span class="cell" data-cell="4" aria-hidden="true">
+          <span class="dot dot-1" data-cell="4" data-dot="1"></span>
+          <span class="dot dot-2" data-cell="4" data-dot="2"></span>
+          <span class="dot dot-3" data-cell="4" data-dot="3"></span>
+          <span class="dot dot-4" data-cell="4" data-dot="4"></span>
+          <span class="dot dot-5" data-cell="4" data-dot="5"></span>
+          <span class="dot dot-6" data-cell="4" data-dot="6"></span>
+        </span>
+      </div>
+
+      <div id="sixkey-help" class="sr-only">Five cells. Hold S D F and J K L together to set dots, release to commit a cell. Arrow keys or Tab move between cells. Backspace clears the current cell. Enter submits.</div>
+
+      <div id="sixkey-live" class="sr-only" aria-live="polite"></div>
+
+      <div id="sixkey-actions">
+        <button id="sixkey-clear-btn" type="button">clear</button>
+        <button id="sixkey-submit-btn" type="button">submit</button>
+      </div>
+    </div>
+
+    <!-- TAPPABLE DOT MODE: touch / VoiceOver dot matrix. main.js decorates
+         each cell as a labeled group and each dot as a button. -->
+    <div id="tapdot-controls" hidden>
+      <div
+        id="tapdot-cells"
+        role="group"
+        aria-label="Tappable dot braille entry"
+        aria-describedby="tapdot-help"
+        tabindex="0"
+      >
+        <span class="cell tappable" data-cell="0">
+          <span class="dot dot-1" data-cell="0" data-dot="1"></span>
+          <span class="dot dot-2" data-cell="0" data-dot="2"></span>
+          <span class="dot dot-3" data-cell="0" data-dot="3"></span>
+          <span class="dot dot-4" data-cell="0" data-dot="4"></span>
+          <span class="dot dot-5" data-cell="0" data-dot="5"></span>
+          <span class="dot dot-6" data-cell="0" data-dot="6"></span>
+        </span>
+
+        <span class="cell tappable" data-cell="1">
+          <span class="dot dot-1" data-cell="1" data-dot="1"></span>
+          <span class="dot dot-2" data-cell="1" data-dot="2"></span>
+          <span class="dot dot-3" data-cell="1" data-dot="3"></span>
+          <span class="dot dot-4" data-cell="1" data-dot="4"></span>
+          <span class="dot dot-5" data-cell="1" data-dot="5"></span>
+          <span class="dot dot-6" data-cell="1" data-dot="6"></span>
+        </span>
+
+        <span class="cell tappable" data-cell="2">
+          <span class="dot dot-1" data-cell="2" data-dot="1"></span>
+          <span class="dot dot-2" data-cell="2" data-dot="2"></span>
+          <span class="dot dot-3" data-cell="2" data-dot="3"></span>
+          <span class="dot dot-4" data-cell="2" data-dot="4"></span>
+          <span class="dot dot-5" data-cell="2" data-dot="5"></span>
+          <span class="dot dot-6" data-cell="2" data-dot="6"></span>
+        </span>
+
+        <span class="cell tappable" data-cell="3">
+          <span class="dot dot-1" data-cell="3" data-dot="1"></span>
+          <span class="dot dot-2" data-cell="3" data-dot="2"></span>
+          <span class="dot dot-3" data-cell="3" data-dot="3"></span>
+          <span class="dot dot-4" data-cell="3" data-dot="4"></span>
+          <span class="dot dot-5" data-cell="3" data-dot="5"></span>
+          <span class="dot dot-6" data-cell="3" data-dot="6"></span>
+        </span>
+
+        <span class="cell tappable" data-cell="4">
+          <span class="dot dot-1" data-cell="4" data-dot="1"></span>
+          <span class="dot dot-2" data-cell="4" data-dot="2"></span>
+          <span class="dot dot-3" data-cell="4" data-dot="3"></span>
+          <span class="dot dot-4" data-cell="4" data-dot="4"></span>
+          <span class="dot dot-5" data-cell="4" data-dot="5"></span>
+          <span class="dot dot-6" data-cell="4" data-dot="6"></span>
+        </span>
+      </div>
+
+      <div id="tapdot-help" class="sr-only">Five cells. Swipe to a dot and double tap to raise or lower it. Then activate submit.</div>
+
+      <div id="tapdot-live" class="sr-only" aria-live="polite"></div>
+
+      <div id="tapdot-actions">
+        <button id="tapdot-clear-btn" type="button">clear</button>
+        <button id="tapdot-submit-btn" type="button">submit</button>
+      </div>
+    </div>
+
+    <div id="post-game-suggest" hidden>
+      <h2 id="suggest-heading">Suggest words for the game</h2>
+
+      <label id="suggest-label" for="suggest-input">
+        One or more words, separated by spaces or line breaks. Each is checked
+        against Grade 2 UEB braille translation and only sent if it comes out
+        to exactly 5 cells.
+      </label>
+
+      <textarea
+        id="suggest-input"
+        rows="4"
+        placeholder="e.g. planet roughly spiritual"
+        aria-label="Suggest words for the game"
+        autocapitalize="off"
+        spellcheck="false"
+      ></textarea>
+
+      <button id="suggest-submit-btn" type="button">Send suggestions</button>
+
+      <div id="suggest-feedback" role="status" aria-live="polite"></div>
+    </div>
+
+    <div id="debug-log" role="log" aria-live="polite" aria-label="Diagnostics"></div>
+
+    <section id="about">
+      <h2>Contractable: A Daily Word Puzzle for Contracted Braille</h2>
+      <p>Contractable is a free daily word game built for braille readers, inspired by Wordle but designed around Grade 2 Unified English Braille (UEB) — the contracted braille system used by fluent braille readers worldwide. Instead of guessing individual letters, players guess five-cell braille words using standard UEB contractions, the same shorthand symbols found in braille textbooks, signage, and everyday braille reading materials.</p>
+      <p>Each day brings a new contracted braille word to solve. Contractable works directly with refreshable braille displays and screen readers like VoiceOver, making it one of the few word games designed accessibility-first rather than retrofitted for accessibility afterward. Every interaction — from entering guesses to reading results — is built to work naturally for braille display users and screen reader users alike.</p>
+      <p>The game is ideal for braille learners practicing Grade 2 contractions, teachers of the visually impaired (TVIs) looking for classroom warm-up activities, transcribers maintaining contraction fluency, and sighted developers curious how contracted braille compares to print English. Six guesses, one word a day, and immediate feedback on which contractions and cells are correct.</p>
+      <p>Whether you're a longtime braille reader or just discovering how contracted braille works, Contractable offers a quick, engaging way to build contraction recognition skills one puzzle at a time.</p>
+    </section>
+  </div>
+
+  <script>
+  /* DEMO SAFETY: runs before main.js. Keeps this page's saved game apart
+     from the real one and stops word suggestions from being sent. */
+  (function () {
+    ["getItem", "setItem", "removeItem"].forEach(function (name) {
+      var real = Storage.prototype[name];
+      Storage.prototype[name] = function (key) {
+        var args = Array.prototype.slice.call(arguments);
+        args[0] = "demo:" + key;
+        return real.apply(this, args);
+      };
+    });
+    var realFetch = window.fetch;
+    window.fetch = function (url) {
+      if (String(url).indexOf("formspree.io") !== -1) return Promise.reject(new Error("Suggestions are off in the demo."));
+      return realFetch.apply(window, arguments);
+    };
+  })();
+  </script>
+  <script src="main.js"></script>
+  <script>
+  /* Print subtitles for all three entry modes. Display only: it reads the
+     guess box and the entry cells and draws under them. It never changes
+     input or game data. */
+  (function () {
+  "use strict";
+/* ── Sign table: braille=print. Edit these lists to change labels. ── */
+// Usable anywhere in a word
+const PARTS = `⠁=a ⠃=b ⠉=c ⠙=d ⠑=e ⠋=f ⠛=g ⠓=h ⠊=i ⠚=j ⠅=k ⠇=l ⠍=m ⠝=n ⠕=o ⠏=p ⠟=q ⠗=r ⠎=s ⠞=t ⠥=u ⠧=v ⠺=w ⠭=x ⠽=y ⠵=z
+⠯=and ⠿=for ⠷=of ⠮=the ⠾=with ⠡=ch ⠣=gh ⠩=sh ⠹=th ⠱=wh ⠫=ed ⠻=er ⠳=ou ⠪=ow ⠌=st ⠬=ing ⠜=ar
+⠂=ea ⠆=bb ⠆=be ⠒=cc ⠒=con ⠲=dis ⠖=ff ⠶=gg ⠢=en ⠔=in
+⠘⠥=upon ⠘⠮=these ⠘⠹=those ⠘⠱=whose ⠘⠺=word ⠸⠉=cannot ⠸⠓=had ⠸⠍=many ⠸⠎=spirit ⠸⠮=their ⠸⠺=world
+⠐⠙=day ⠐⠑=ever ⠐⠋=father ⠐⠓=here ⠐⠅=know ⠐⠇=lord ⠐⠍=mother ⠐⠝=name ⠐⠕=one ⠐⠏=part ⠐⠟=question ⠐⠗=right ⠐⠎=some ⠐⠞=time ⠐⠥=under ⠐⠽=young ⠐⠮=there ⠐⠡=character ⠐⠹=through ⠐⠱=where ⠐⠳=ought ⠐⠺=work
+⠨⠙=ound ⠨⠑=ance ⠨⠝=sion ⠨⠎=less ⠨⠞=ount ⠰⠑=ence ⠰⠛=ong ⠰⠇=ful ⠰⠝=tion ⠰⠎=ness ⠰⠞=ment ⠰⠽=ity`;
+
+// Shortforms
+const SHORT = `⠁⠃=about ⠁⠃⠧=above ⠁⠉=according ⠁⠉⠗=across ⠁⠋=after ⠁⠋⠝=afternoon ⠁⠋⠺=afterward ⠁⠛=again ⠁⠛⠌=against ⠁⠇=also ⠁⠇⠍=almost ⠁⠇⠗=already ⠁⠇⠞=altogether ⠁⠇⠹=although ⠁⠇⠺=always ⠃⠇=blind ⠃⠗⠇=braille ⠉⠙=could ⠙⠉⠇=declare ⠙⠉⠇⠛=declaring ⠙⠉⠧=deceive ⠙⠉⠧⠛=deceiving ⠑⠊=either ⠋⠗=friend ⠋⠌=first ⠛⠙=good ⠛⠗⠞=great ⠓⠍=him ⠓⠍⠋=himself ⠓⠻⠋=herself ⠊⠍⠍=immediate ⠇⠇=little ⠇⠗=letter ⠍⠽⠋=myself ⠍⠡=much ⠍⠌=must ⠝⠑⠉=necessary ⠝⠑⠊=neither ⠏⠙=paid ⠏⠻⠉⠧=perceive ⠏⠻⠉⠧⠛=perceiving ⠏⠻⠓=perhaps ⠟⠅=quick ⠗⠉⠧=receive ⠗⠉⠧⠛=receiving ⠗⠚⠉=rejoice ⠗⠚⠉⠛=rejoicing ⠎⠙=said ⠎⠡=such ⠞⠙=today ⠞⠛⠗=together ⠞⠍=tomorrow ⠞⠝=tonight ⠭⠋=itself ⠭⠎=its ⠽⠗=your ⠽⠗⠋=yourself ⠽⠗⠧⠎=yourselves ⠮⠍⠧⠎=themselves ⠡⠝=children ⠩⠙=should ⠹⠽⠋=thyself ⠳⠗⠧⠎=ourselves ⠺⠙=would ⠆⠉=because ⠆⠋=before ⠆⠓=behind ⠆⠇=below ⠆⠝=beneath ⠆⠎=beside ⠆⠞=between ⠆⠽=beyond ⠒⠉⠧=conceive ⠒⠉⠧⠛=conceiving ⠐⠕⠋=oneself`;
+
+// Only when the sign is the whole word
+const WHOLE = `⠃=but ⠉=can ⠙=do ⠑=every ⠋=from ⠛=go ⠓=have ⠚=just ⠅=knowledge ⠇=like ⠍=more ⠝=not ⠏=people ⠟=quite ⠗=rather ⠎=so ⠞=that ⠥=us ⠧=very ⠺=will ⠭=it ⠽=you ⠵=as
+⠡=child ⠩=shall ⠹=this ⠱=which ⠳=out ⠌=still ⠆=be ⠢=enough ⠶=were ⠦=his ⠔=in ⠴=was`;
+
+const parse = t => t.split(/\s+/).map(p => p.split("="));
+const SHORT_SIGNS = parse(SHORT);
+const PART_SIGNS = parse(PARTS).concat(SHORT_SIGNS);
+const WHOLE_SIGNS = parse(WHOLE);
+
+// Match braille cells to typed letters. Returns [{cells, print}] or null.
+function splitWord(print, brl) {
+  const memo = new Map();
+  function walk(i, j) {
+    if (i === brl.length && j === print.length) return [];
+    const key = i + "," + j;
+    if (memo.has(key)) return memo.get(key);
+    let best = null;
+    const whole = i === 0 && j === 0
+      ? WHOLE_SIGNS.filter(([b, p]) => b === brl && p === print) : [];
+    // Longest letter groups first, so contractions win over single letters
+    const options = whole.concat(PART_SIGNS
+      .filter(([b, p]) => brl.startsWith(b, i) && print.startsWith(p, j))
+      .sort((a, b) => b[1].length - a[1].length));
+    for (const [b, p] of options) {
+      const rest = walk(i + b.length, j + p.length);
+      if (rest) { best = [{ cells: b, print: p }, ...rest]; break; }
+    }
+    memo.set(key, best);
+    return best;
+  }
+  return walk(0, 0);
+}
+
+// Where a sign may appear when reading braille that isn't a finished word
+const MIDDLE_ONLY = ["ea", "bb", "cc", "ff", "gg"];
+const START_ONLY = ["be", "con", "dis"];
+const NOT_AT_START = ["ound", "ance", "sion", "less", "ount", "ence", "ong", "ful", "tion", "ness", "ment", "ity"];
+
+function dotName(ch) {
+  const bits = ch.codePointAt(0) - 0x2800;
+  const dots = [1, 2, 3, 4, 5, 6].filter(d => bits & (1 << (d - 1)));
+  return (dots.length === 1 ? "dot " : "dots ") + dots.join(" ");
+}
+
+// Read cells left to right, longest sign first. Leftovers show their dot numbers.
+function decodeCells(brl) {
+  const whole = WHOLE_SIGNS.concat(SHORT_SIGNS).find(([b]) => b === brl);
+  if (whole) return [{ cells: brl, print: whole[1] }];
+  const signs = parse(PARTS).sort((a, b) => b[0].length - a[0].length);
+  const out = [];
+  for (let i = 0; i < brl.length; ) {
+    const hit = signs.find(([b, p]) => {
+      if (!brl.startsWith(b, i)) return false;
+      const more = i + b.length < brl.length;
+      if (MIDDLE_ONLY.includes(p)) return i > 0 && more;
+      if (START_ONLY.includes(p)) return i === 0 && more;
+      if (NOT_AT_START.includes(p)) return i > 0;
+      return true;
+    });
+    const cells = hit ? hit[0] : brl[i];
+    out.push(hit ? { cells, print: hit[1] } : { cells, print: dotName(cells), pending: true });
+    i += cells.length;
+  }
+  return out;
+}
+
+
+  const input = document.getElementById("guess-input");
+  const preview = document.createElement("div");
+  preview.id = "sub-preview";
+  preview.setAttribute("aria-hidden", "true");
+  document.getElementById("controls").appendChild(preview);
+
+  // On/off button, off until the player turns it on
+  const SUBS_KEY = "contractable_subtitles";
+  let enabled = false;
+  try { enabled = localStorage.getItem(SUBS_KEY) === "on"; } catch (e) {}
+  const toggleWrap = document.createElement("div");
+  toggleWrap.id = "sub-toggle-wrap";
+  const toggle = document.createElement("button");
+  toggle.id = "sub-toggle";
+  toggle.type = "button";
+  toggleWrap.appendChild(toggle);
+  document.getElementById("mode-toggle-wrap").insertAdjacentElement("afterend", toggleWrap);
+
+  let bank = [];
+  const toBraille = new Map(); // braille ASCII or Unicode -> Unicode cell
+  let worker = null;
+  let latest = 0;
+  let timer;
+
+  function draw(brl, parts) {
+    preview.textContent = "";
+    let column = 1;
+    for (const ch of brl) {
+      const cell = document.createElement("span");
+      cell.className = "sub-cell";
+      cell.style.gridColumn = column++;
+      const bits = ch.codePointAt(0) - 0x2800;
+      for (let d = 0; d < 6; d++) {
+        const dot = document.createElement("span");
+        dot.className = "sub-dot" + (bits & (1 << d) ? " on" : "");
+        cell.appendChild(dot);
+      }
+      preview.appendChild(cell);
+    }
+    column = 1;
+    for (const part of parts) {
+      const label = document.createElement("span");
+      label.className = "sub-label" + (part.cells.length > 1 ? " multi" : "") + (part.pending ? " pending" : "");
+      label.style.gridColumn = column + " / span " + part.cells.length;
+      label.textContent = part.print;
+      column += part.cells.length;
+      preview.appendChild(label);
+    }
+  }
+
+  // Blank cells get no label
+  function decode(brl) {
+    return brl.split(/(\u2800)/).filter(Boolean).flatMap(piece =>
+      piece === "\u2800" ? [{ cells: piece, print: "" }] : decodeCells(piece));
+  }
+
+  function show(print, brl) {
+    draw(brl, splitWord(print, brl) || decode(brl));
+  }
+
+  function getWorker() {
+    if (worker) return worker;
+    worker = new Worker("louis-worker.js");
+    worker.onmessage = evt => {
+      const data = evt.data || {};
+      if (data.log || data.id !== latest) return;
+      const result = data.ok && data.results[0];
+      if (result && result.brl) show(result.word, result.brl);
+    };
+    return worker;
+  }
+
+  // Reads the box the same way main.js does: letters/digits are print,
+  // anything else is braille.
+  function update() {
+    const text = input.value.trim();
+    const id = ++latest;
+    preview.textContent = "";
+    if (!enabled || !text) return;
+
+    if (/^[A-Za-z0-9]+$/.test(text)) {
+      const print = text.toLowerCase();
+      const known = bank.find(w => w.print.toLowerCase() === print);
+      if (known) show(print, known.brlunicode);
+      else if (/^[a-z]+$/.test(print)) getWorker().postMessage({ id, words: [print] });
+    } else {
+      const cells = Array.from(text, ch => toBraille.get(ch));
+      if (cells.some(c => !c)) return;
+      const brl = cells.join("");
+      const known = bank.find(w => w.brlunicode === brl);
+      if (known) show(known.print, brl);
+      else draw(brl, decode(brl));
+    }
+  }
+
+  // 6-key and tappable dot: labels in their own strip under the entry cells
+  const BITS = [1, 2, 4, 8, 16, 32]; // dot 1 ... dot 6
+  const entryViews = ["sixkey-cells", "tapdot-cells"].map(id => {
+    const cells = document.getElementById(id);
+    const strip = document.createElement("div");
+    strip.className = "sub-under";
+    strip.setAttribute("aria-hidden", "true");
+    cells.insertAdjacentElement("afterend", strip);
+
+    function render() {
+      strip.textContent = "";
+      if (!enabled) return;
+      const cellEls = Array.from(cells.querySelectorAll(".cell"));
+      const brl = cellEls.map(cell => String.fromCharCode(0x2800 +
+        Array.from(cell.querySelectorAll(".dot.on"))
+          .reduce((sum, dot) => sum + BITS[dot.dataset.dot - 1], 0))).join("");
+      const origin = strip.getBoundingClientRect();
+      if (!origin.width) return; // mode is hidden
+      const known = bank.find(w => w.brlunicode === brl);
+      const parts = (known && splitWord(known.print, brl)) || decode(brl);
+      let index = 0;
+      for (const part of parts) {
+        const first = cellEls[index].getBoundingClientRect();
+        const last = cellEls[index + part.cells.length - 1].getBoundingClientRect();
+        index += part.cells.length;
+        if (!part.print) continue; // empty cell
+        const label = document.createElement("span");
+        label.className = "sub-label" + (part.cells.length > 1 ? " multi" : "") + (part.pending ? " pending" : "");
+        label.style.left = (first.left - origin.left) + "px";
+        label.style.width = (last.right - first.left) + "px";
+        label.textContent = part.print;
+        strip.appendChild(label);
+      }
+    }
+    new MutationObserver(render).observe(cells, { subtree: true, attributes: true, attributeFilter: ["class"] });
+    new ResizeObserver(render).observe(cells); // mode shown, rotation
+    return render;
+  });
+
+  function applyToggle() {
+    toggle.textContent = "Print subtitles: " + (enabled ? "on" : "off");
+    toggle.dataset.on = String(enabled);
+    document.body.classList.toggle("subs-on", enabled);
+    if (enabled) getWorker(); // load the translator only when wanted
+    update();
+    entryViews.forEach(render => render());
+  }
+  toggle.addEventListener("click", () => {
+    enabled = !enabled;
+    try { localStorage.setItem(SUBS_KEY, enabled ? "on" : "off"); } catch (e) {}
+    applyToggle();
+  });
+
+  input.addEventListener("input", () => {
+    clearTimeout(timer);
+    timer = setTimeout(update, 120);
+  });
+  // A submit or a new day changes the board and empties the box without an input event
+  new MutationObserver(update).observe(document.getElementById("game-board"), { childList: true });
+
+  Promise.all([
+    fetch("daily-word4.json").then(r => r.json()),
+    fetch("brlunicode-mapping.json").then(r => r.json())
+  ]).then(([words, mapping]) => {
+    bank = words;
+    mapping.forEach(m => {
+      if (!m.unicodeChar) return;
+      toBraille.set(m.unicodeChar, m.unicodeChar);
+      if (m.printAscii) toBraille.set(m.printAscii, m.unicodeChar);
+    });
+    applyToggle();
+  }).catch(() => {});
+  })();
+  </script>
+</body>
+</html>

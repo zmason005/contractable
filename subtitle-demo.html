@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contractable subtitle demo</title>
+<style>
+  body { font-family: sans-serif; background: #111; color: #fff; max-width: 32rem; margin: 0 auto; padding: 1rem; }
+  input { font-size: 1.25rem; width: 100%; box-sizing: border-box; padding: .5rem; }
+  #preview { display: grid; grid-auto-flow: column; grid-template-rows: auto auto; justify-content: start; column-gap: .5rem; row-gap: .3rem; margin-top: 1.5rem; overflow-x: auto; }
+  .cell { grid-row: 1; display: grid; grid-template: repeat(3, .55rem) / repeat(2, .55rem); grid-auto-flow: column; gap: .2rem; justify-content: center; min-width: 2.2rem; }
+  .dot { border-radius: 50%; background: #442222; }
+  .dot.on { background: #fff; }
+  .label { grid-row: 2; text-align: center; color: #ffd700; padding-top: .25rem; border-top: 2px solid transparent; }
+  .label.pending { color: #bbb; font-size: .75rem; max-width: 2.6rem; }
+  .label.multi { border-top-color: #ffd700; }
+</style>
+</head>
+<body>
+<h1>Subtitle demo</h1>
+<label for="guess">Type a word</label>
+<input id="guess" autocomplete="off" autocapitalize="off" spellcheck="false">
+<div id="preview" aria-hidden="true"></div>
+<p id="status" role="status"></p>
+
+<script>
+"use strict";
+
+/* ── Sign table: braille=print. Edit these lists to change labels. ── */
+// Usable anywhere in a word
+const PARTS = `⠁=a ⠃=b ⠉=c ⠙=d ⠑=e ⠋=f ⠛=g ⠓=h ⠊=i ⠚=j ⠅=k ⠇=l ⠍=m ⠝=n ⠕=o ⠏=p ⠟=q ⠗=r ⠎=s ⠞=t ⠥=u ⠧=v ⠺=w ⠭=x ⠽=y ⠵=z
+⠯=and ⠿=for ⠷=of ⠮=the ⠾=with ⠡=ch ⠣=gh ⠩=sh ⠹=th ⠱=wh ⠫=ed ⠻=er ⠳=ou ⠪=ow ⠌=st ⠬=ing ⠜=ar
+⠂=ea ⠆=bb ⠆=be ⠒=cc ⠒=con ⠲=dis ⠖=ff ⠶=gg ⠢=en ⠔=in
+⠘⠥=upon ⠘⠮=these ⠘⠹=those ⠘⠱=whose ⠘⠺=word ⠸⠉=cannot ⠸⠓=had ⠸⠍=many ⠸⠎=spirit ⠸⠮=their ⠸⠺=world
+⠐⠙=day ⠐⠑=ever ⠐⠋=father ⠐⠓=here ⠐⠅=know ⠐⠇=lord ⠐⠍=mother ⠐⠝=name ⠐⠕=one ⠐⠏=part ⠐⠟=question ⠐⠗=right ⠐⠎=some ⠐⠞=time ⠐⠥=under ⠐⠽=young ⠐⠮=there ⠐⠡=character ⠐⠹=through ⠐⠱=where ⠐⠳=ought ⠐⠺=work
+⠨⠙=ound ⠨⠑=ance ⠨⠝=sion ⠨⠎=less ⠨⠞=ount ⠰⠑=ence ⠰⠛=ong ⠰⠇=ful ⠰⠝=tion ⠰⠎=ness ⠰⠞=ment ⠰⠽=ity`;
+
+// Shortforms
+const SHORT = `⠁⠃=about ⠁⠃⠧=above ⠁⠉=according ⠁⠉⠗=across ⠁⠋=after ⠁⠋⠝=afternoon ⠁⠋⠺=afterward ⠁⠛=again ⠁⠛⠌=against ⠁⠇=also ⠁⠇⠍=almost ⠁⠇⠗=already ⠁⠇⠞=altogether ⠁⠇⠹=although ⠁⠇⠺=always ⠃⠇=blind ⠃⠗⠇=braille ⠉⠙=could ⠙⠉⠇=declare ⠙⠉⠇⠛=declaring ⠙⠉⠧=deceive ⠙⠉⠧⠛=deceiving ⠑⠊=either ⠋⠗=friend ⠋⠌=first ⠛⠙=good ⠛⠗⠞=great ⠓⠍=him ⠓⠍⠋=himself ⠓⠻⠋=herself ⠊⠍⠍=immediate ⠇⠇=little ⠇⠗=letter ⠍⠽⠋=myself ⠍⠡=much ⠍⠌=must ⠝⠑⠉=necessary ⠝⠑⠊=neither ⠏⠙=paid ⠏⠻⠉⠧=perceive ⠏⠻⠉⠧⠛=perceiving ⠏⠻⠓=perhaps ⠟⠅=quick ⠗⠉⠧=receive ⠗⠉⠧⠛=receiving ⠗⠚⠉=rejoice ⠗⠚⠉⠛=rejoicing ⠎⠙=said ⠎⠡=such ⠞⠙=today ⠞⠛⠗=together ⠞⠍=tomorrow ⠞⠝=tonight ⠭⠋=itself ⠭⠎=its ⠽⠗=your ⠽⠗⠋=yourself ⠽⠗⠧⠎=yourselves ⠮⠍⠧⠎=themselves ⠡⠝=children ⠩⠙=should ⠹⠽⠋=thyself ⠳⠗⠧⠎=ourselves ⠺⠙=would ⠆⠉=because ⠆⠋=before ⠆⠓=behind ⠆⠇=below ⠆⠝=beneath ⠆⠎=beside ⠆⠞=between ⠆⠽=beyond ⠒⠉⠧=conceive ⠒⠉⠧⠛=conceiving ⠐⠕⠋=oneself`;
+
+// Only when the sign is the whole word
+const WHOLE = `⠃=but ⠉=can ⠙=do ⠑=every ⠋=from ⠛=go ⠓=have ⠚=just ⠅=knowledge ⠇=like ⠍=more ⠝=not ⠏=people ⠟=quite ⠗=rather ⠎=so ⠞=that ⠥=us ⠧=very ⠺=will ⠭=it ⠽=you ⠵=as
+⠡=child ⠩=shall ⠹=this ⠱=which ⠳=out ⠌=still ⠆=be ⠢=enough ⠶=were ⠦=his ⠔=in ⠴=was`;
+
+const parse = t => t.split(/\s+/).map(p => p.split("="));
+const SHORT_SIGNS = parse(SHORT);
+const PART_SIGNS = parse(PARTS).concat(SHORT_SIGNS);
+const WHOLE_SIGNS = parse(WHOLE);
+
+// Match braille cells to typed letters. Returns [{cells, print}] or null.
+function splitWord(print, brl) {
+  const memo = new Map();
+  function walk(i, j) {
+    if (i === brl.length && j === print.length) return [];
+    const key = i + "," + j;
+    if (memo.has(key)) return memo.get(key);
+    let best = null;
+    const whole = i === 0 && j === 0
+      ? WHOLE_SIGNS.filter(([b, p]) => b === brl && p === print) : [];
+    // Longest letter groups first, so contractions win over single letters
+    const options = whole.concat(PART_SIGNS
+      .filter(([b, p]) => brl.startsWith(b, i) && print.startsWith(p, j))
+      .sort((a, b) => b[1].length - a[1].length));
+    for (const [b, p] of options) {
+      const rest = walk(i + b.length, j + p.length);
+      if (rest) { best = [{ cells: b, print: p }, ...rest]; break; }
+    }
+    memo.set(key, best);
+    return best;
+  }
+  return walk(0, 0);
+}
+
+// Where a sign may appear when reading braille that isn't a finished word
+const MIDDLE_ONLY = ["ea", "bb", "cc", "ff", "gg"];
+const START_ONLY = ["be", "con", "dis"];
+const NOT_AT_START = ["ound", "ance", "sion", "less", "ount", "ence", "ong", "ful", "tion", "ness", "ment", "ity"];
+
+function dotName(ch) {
+  const bits = ch.codePointAt(0) - 0x2800;
+  const dots = [1, 2, 3, 4, 5, 6].filter(d => bits & (1 << (d - 1)));
+  return (dots.length === 1 ? "dot " : "dots ") + dots.join(" ");
+}
+
+// Read cells left to right, longest sign first. Leftovers show their dot numbers.
+function decodeCells(brl) {
+  const whole = WHOLE_SIGNS.concat(SHORT_SIGNS).find(([b]) => b === brl);
+  if (whole) return [{ cells: brl, print: whole[1] }];
+  const signs = parse(PARTS).sort((a, b) => b[0].length - a[0].length);
+  const out = [];
+  for (let i = 0; i < brl.length; ) {
+    const hit = signs.find(([b, p]) => {
+      if (!brl.startsWith(b, i)) return false;
+      const more = i + b.length < brl.length;
+      if (MIDDLE_ONLY.includes(p)) return i > 0 && more;
+      if (START_ONLY.includes(p)) return i === 0 && more;
+      if (NOT_AT_START.includes(p)) return i > 0;
+      return true;
+    });
+    const cells = hit ? hit[0] : brl[i];
+    out.push(hit ? { cells, print: hit[1] } : { cells, print: dotName(cells), pending: true });
+    i += cells.length;
+  }
+  return out;
+}
+
+/* ── Page ── */
+const input = document.getElementById("guess");
+const preview = document.getElementById("preview");
+const statusEl = document.getElementById("status");
+let bank = [];
+let worker = null;
+let latest = 0;
+let timer;
+
+function draw(brl, parts) {
+  preview.textContent = "";
+  let column = 1;
+  for (const ch of brl) {
+    const cell = document.createElement("span");
+    cell.className = "cell";
+    cell.style.gridColumn = column++;
+    const bits = ch.codePointAt(0) - 0x2800;
+    for (let d = 0; d < 6; d++) {
+      const dot = document.createElement("span");
+      dot.className = "dot" + (bits & (1 << d) ? " on" : "");
+      cell.appendChild(dot);
+    }
+    preview.appendChild(cell);
+  }
+  column = 1;
+  for (const part of parts || []) {
+    const label = document.createElement("span");
+    label.className = "label" + (part.cells.length > 1 ? " multi" : "") + (part.pending ? " pending" : "");
+    label.style.gridColumn = column + " / span " + part.cells.length;
+    label.textContent = part.print;
+    column += part.cells.length;
+    preview.appendChild(label);
+  }
+}
+
+function show(print, brl) {
+  draw(brl, splitWord(print, brl) || decodeCells(brl));
+  statusEl.textContent = brl.length + (brl.length === 1 ? " cell" : " cells");
+}
+
+function getWorker() {
+  if (worker) return worker;
+  worker = new Worker("louis-worker.js");
+  worker.onmessage = evt => {
+    const data = evt.data || {};
+    if (data.log || data.id !== latest) return; // ignore logs and stale replies
+    const result = data.ok && data.results[0];
+    if (result && result.brl) show(result.word, result.brl);
+    else statusEl.textContent = "Translator unavailable: " + (data.error || "no result");
+  };
+  worker.onerror = () => { statusEl.textContent = "Translator failed to load."; };
+  return worker;
+}
+
+function update() {
+  const text = input.value.trim().toLowerCase();
+  const id = ++latest;
+  preview.textContent = "";
+  statusEl.textContent = "";
+  if (!text) return;
+
+  if (/^[a-z]+$/.test(text)) {
+    const known = bank.find(w => w.print === text);
+    if (known) show(text, known.brlunicode);
+    else getWorker().postMessage({ id, words: [text] });
+  } else if (/^[\u2800-\u283f]+$/.test(text)) {
+    // Braille entry: bank words use their spelling, anything else is read cell by cell
+    const known = bank.find(w => w.brlunicode === text);
+    if (known) show(known.print, text);
+    else {
+      draw(text, decodeCells(text));
+      statusEl.textContent = text.length + (text.length === 1 ? " cell" : " cells");
+    }
+  } else {
+    statusEl.textContent = "Letters or six-dot braille only.";
+  }
+}
+
+input.addEventListener("input", () => {
+  clearTimeout(timer);
+  timer = setTimeout(update, 120);
+});
+
+fetch("daily-word4.json")
+  .then(r => r.json())
+  .then(words => { bank = words; update(); })
+  .catch(() => {});
+getWorker(); // warm up
+</script>
+</body>
+</html>
