@@ -255,6 +255,60 @@ function setInputMode(mode) {
   applyInputMode();
 }
 
+/* ── Standard Mode Dot Matrix ─────────────────────────────────────────────── */
+// Display only: mirrors whatever is in the (invisible) guess box.
+
+let standardRequest = 0;
+let standardTimer;
+
+// Only the first five cells are shown.
+function showStandardCells(brl, print = "") {
+  const cells = document.getElementById("standard-cells");
+  if (!cells) return; // older test pages share this script
+  cells.querySelectorAll(".cell").forEach((cell, i) => {
+    const bits = i < brl.length ? brl.charCodeAt(i) - 0x2800 : 0;
+    cell.querySelectorAll(".dot").forEach((dot, d) => dot.classList.toggle("on", !!(bits & (1 << d))));
+  });
+  cells.dataset.print = print; // read by the print subtitles
+}
+
+// Reads the box the same way evaluateAndRenderGuess does: letters/digits are
+// print, anything else is braille. While a translation is on its way the
+// previous cells stay up, so the matrix doesn't flicker.
+function renderStandardCells() {
+  const text = document.getElementById("guess-input").value.trim();
+  const request = ++standardRequest;
+  if (!text) return showStandardCells("");
+
+  if (/^[A-Za-z0-9]+$/.test(text)) {
+    const print = text.toLowerCase();
+    const known = allWords.find(word => word.print.toLowerCase() === print);
+    if (known) return showStandardCells(known.brlunicode, print);
+    translateWordsWithLiblouis([print]).then(([result]) => {
+      if (request === standardRequest && result && result.brl) showStandardCells(result.brl, print);
+    }).catch(e => mobileLog("Matrix Translation Error: " + e.message));
+  } else {
+    showStandardCells(Array.from(text, ch => dotsToAscii[asciiToDots[ch]] || "\u2800").join(""));
+  }
+}
+
+function initStandardMatrix() {
+  const input = document.getElementById("guess-input");
+  const clearBtn = document.getElementById("standard-clear-btn");
+  if (!clearBtn) return;
+  input.addEventListener("input", () => {
+    clearTimeout(standardTimer);
+    standardTimer = setTimeout(renderStandardCells, 120);
+  });
+  clearBtn.addEventListener("click", () => {
+    if (gameOver) return;
+    input.value = "";
+    renderStandardCells();
+    input.focus();
+  });
+  renderStandardCells(); // the browser may have kept text in the box
+}
+
 /* ── 6-Key Mode (keyboard / braille-display chords) ───────────────────────── */
 // The on-screen cells are a read-only preview; input comes from the chord keys.
 
@@ -707,7 +761,7 @@ function loadAndRestoreGameState() {
 }
 
 function lockControls() {
-  ["guess-input", "submit-btn",
+  ["guess-input", "submit-btn", "standard-clear-btn",
    "sixkey-submit-btn", "sixkey-clear-btn",
    "tapdot-submit-btn", "tapdot-clear-btn"].forEach(id => {
     const el = document.getElementById(id);
@@ -781,7 +835,7 @@ function resetGameForNewDay(nowDayIndex) {
     input.value = "";
   }
   if (button) button.disabled = false;
-  ["sixkey-submit-btn", "sixkey-clear-btn", "tapdot-submit-btn", "tapdot-clear-btn"].forEach(id => {
+  ["standard-clear-btn", "sixkey-submit-btn", "sixkey-clear-btn", "tapdot-submit-btn", "tapdot-clear-btn"].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.disabled = false;
   });
@@ -790,6 +844,7 @@ function resetGameForNewDay(nowDayIndex) {
     if (el) el.removeAttribute("aria-disabled");
   });
   document.querySelectorAll("#tapdot-cells .dot").forEach(d => d.removeAttribute("aria-disabled"));
+  renderStandardCells();
   clearAllSixKey();
   clearAllTapDot();
 
@@ -1087,6 +1142,7 @@ function submitGuess() {
   const success = submitRawGuess(rawGuess);
   if (success) {
     input.value = "";
+    renderStandardCells();
   }
 }
 
@@ -1162,6 +1218,8 @@ async function init() {
       submitGuess();
     }
   });
+
+  initStandardMatrix();
 
   // Entry mode wiring (standard | sixkey | tappable)
   loadInputModePreference();

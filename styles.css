@@ -676,3 +676,24 @@ h1 {
   font-size: 1.1em;
   margin-bottom: 0.6em;
 }
+
+/* STANDARD MODE DOT MATRIX
+   ====================================================================== */
+    #guess-label { display: none; }
+    #standard-stage { position: relative; width: 100%; }
+    #standard-cells { display: flex; justify-content: space-between; align-items: center; gap: 1vw; width: 100%; padding: .4em 0; }
+    #standard-cells .cell { width: auto; min-width: 0; height: auto; flex: 1 1 0; padding: .08em; border-radius: .3em; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 1fr); column-gap: 1vw; row-gap: 1vw; }
+    #standard-cells .dot { width: 100%; height: auto; aspect-ratio: 1 / 1; border: .09em solid #ffffff; }
+    #standard-stage:focus-within #standard-cells { outline: .12em dashed #FFC107; outline-offset: .2em; }
+    #standard-stage #guess-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; outline: 0; background: transparent; color: transparent; caret-color: transparent; font-size: 16px; }
+    #standard-stage #guess-input::selection { background: transparent; }
+    #standard-actions { margin-top: 1em; display: flex; justify-content: center; gap: .6em; }
+    #standard-actions #submit-btn { margin: 0; font-size: 1rem; }
+    #standard-clear-btn { font-family: sans-serif; background: #000; color: #fff; border: .125rem solid #666; padding: .3em 1em; font-size: 1rem; cursor: pointer; }
+    #standard-clear-btn:disabled, #standard-actions #submit-btn:disabled { opacity: .5; cursor: default; }
+
+/* MODE BUTTONS WITH ICONS
+   ====================================================================== */
+    #mode-toggle-wrap { display: flex; justify-content: center; align-items: stretch; gap: .4rem; }
+    #mode-toggle-wrap .mode-btn { display: flex; flex-direction: column; align-items: center; flex: 1 1 0; min-width: 0; max-width: 8rem; margin: 0; padding: .4rem .2rem; }
+    #mode-toggle-wrap svg { width: 100%; max-width: 4.5rem; height: auto; aspect-ratio: 1; pointer-events: none; }

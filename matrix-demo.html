@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex" />
+  <title>TEST – Contractable dot matrix</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Contractable is a free daily word puzzle for Grade 2 UEB contracted braille. Wordle-style gameplay built for braille display and screen reader users." />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Contractable – A Daily Contracted Braille Word Game" />
+  <meta property="og:description" content="A free daily word puzzle for Grade 2 UEB contracted braille. Wordle-style gameplay built for braille display and screen reader users." />
+  <meta property="og:url" content="https://contractable.braillefirst.com/" />
+  <meta property="og:site_name" content="Contractable" />
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Contractable – A Daily Contracted Braille Word Game" />
+  <meta name="twitter:description" content="A free daily word puzzle for Grade 2 UEB contracted braille. Wordle-style gameplay built for braille display and screen reader users." />
+
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    #mode-toggle-wrap { display: flex; justify-content: center; align-items: stretch; gap: .4rem; }
+    #mode-toggle-wrap .mode-btn { display: flex; flex-direction: column; align-items: center; flex: 1 1 0; min-width: 0; max-width: 8rem; margin: 0; padding: .4rem .2rem; }
+    #mode-toggle-wrap svg { width: 100%; max-width: 4.5rem; height: auto; aspect-ratio: 1; pointer-events: none; }
+  </style>
+</head>
+
+<body>
+  <div class="app-container">
+
+    <h1
+      aria-label="CONTRACTABLE"
+      aria-braillelabel="⠠⠠⠒⠞⠗⠁⠉⠞⠁⠃⠇⠑"
+    >
+      <span id="heading-cells" aria-hidden="true"></span>
+    </h1>
+
+    <div id="instructions-toggle-wrap">
+      <button
+        id="instructions-btn"
+        class="instructions-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="instructions-panel"
+      >Show Instructions</button>
+    </div>
+
+    <section id="instructions-panel" hidden aria-labelledby="instructions-btn">
+      <p>
+        Guess the daily Braille word in six tries. Enter a 5-cell Braille word,
+        then use the feedback from each guess to solve the puzzle. You can type
+        letters or braille.
+      </p>
+      <p>
+        Each row on the gameboard shows three groups:
+      </p>
+      <ul>
+        <li><span aria-hidden="true">⠉⠕⠗⠗⠑⠉⠞</span> correct: dots that are in the answer</li>
+        <li><span aria-hidden="true">⠛⠥</span> guess: your guess</li>
+        <li><span aria-hidden="true">⠺⠗⠰⠛</span> wrong: dots that are not in the answer</li>
+      </ul>
+      <p>
+        The correct and wrong groups build up across guesses. Your guess does not.
+      </p>
+      <p>
+        Think in Braille dots, not letters.
+      </p>
+
+      <h2>Valid word types</h2>
+      <ul>
+        <li>Common nouns: anchor, garlic, pillow</li>
+        <li>Base-form verbs: adopt, solve, switch</li>
+        <li>Adjectives: angry, silent, sticky</li>
+        <li>Words ending in -ed: learned, trained</li>
+        <li>Words ending in -ing: running, writing</li>
+        <li>Comparatives and superlatives: closer, biggest</li>
+        <li>Adverbs ending in -ly: slowly, rarely</li>
+        <li>Words for a person who does something: player, actor</li>
+      </ul>
+
+      <h2>Invalid word types</h2>
+      <ul>
+        <li>Plurals ending in -s or -es</li>
+        <li>Verbs ending in -s: allows, belongs</li>
+        <li>Proper nouns:
+          <ul>
+            <li>Places: boston, texas, tokyo</li>
+            <li>Surnames and first names: anderson, wagner, hoover</li>
+            <li>Days: monday, friday, sunday</li>
+            <li>Brand-like words: jaguar, casper</li>
+          </ul>
+        </li>
+        <li>Nationality, language, ethnic and religious labels: german, jewish, asian</li>
+        <li>Profanity and mild expletives</li>
+        <li>Violence, crime and hate terms</li>
+        <li>Names of medications: xanax, paxil, insulin</li>
+      </ul>
+
+      <button
+        type="button"
+        class="instructions-toggle"
+        aria-expanded="true"
+        aria-controls="instructions-panel"
+      >Hide Instructions</button>
+    </section>
+
+    <div id="mode-toggle-wrap" role="group" aria-label="Entry mode">
+      <button class="mode-btn" type="button" data-mode="standard" aria-pressed="true">
+        <svg aria-hidden="true" focusable="false" viewBox="0 0 96 96"><path d="M5 24H32Q35 17 48 17Q61 17 64 24H91Q94 24 94 28L95 74Q95 78 91 78H5Q1 78 1 74L2 28Q2 24 5 24Z" fill="#000" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/><circle cx="39" cy="21.5" r="1" fill="#ffffff"/><circle cx="43" cy="21.5" r="1" fill="#ffffff"/><circle cx="47" cy="21.5" r="1" fill="#ffffff"/><circle cx="51" cy="21.5" r="1" fill="#ffffff"/><circle cx="55" cy="21.5" r="1" fill="#ffffff"/><circle cx="59" cy="21.5" r="1" fill="#ffffff"/><circle cx="39" cy="25.5" r="1" fill="#ffffff"/><circle cx="43" cy="25.5" r="1" fill="#ffffff"/><circle cx="47" cy="25.5" r="1" fill="#ffffff"/><circle cx="51" cy="25.5" r="1" fill="#ffffff"/><circle cx="55" cy="25.5" r="1" fill="#ffffff"/><circle cx="59" cy="25.5" r="1" fill="#ffffff"/><rect x="-3.2" y="-7.5" width="6.4" height="15" rx="3.2" transform="translate(9.9,42.9) rotate(22)" fill="#8b0000" stroke="#ffffff" stroke-width="1.4"/><rect x="-3.2" y="-7.5" width="6.4" height="15" rx="3.2" transform="translate(19.9,38.7) rotate(20)" fill="#8b0000" stroke="#ffffff" stroke-width="1.4"/><rect x="-3.2" y="-7.5" width="6.4" height="15" rx="3.2" transform="translate(27.6,38.5) rotate(19)" fill="#8b0000" stroke="#ffffff" stroke-width="1.4"/><rect x="-3.2" y="-7.5" width="6.4" height="15" rx="3.2" transform="translate(34.9,41.4) rotate(18)" fill="#8b0000" stroke="#ffffff" stroke-width="1.4"/><rect x="-3.2" y="-7.5" width="6.4" height="15" rx="3.2" transform="translate(51.7,41.4) rotate(-18)" fill="#8b0000" stroke="#ffffff" stroke-width="1.4"/><rect x="-3.2" y="-7.5" width="6.4" height="15" rx="3.2" transform="translate(59.4,38.5) rotate(-19)" fill="#8b0000" stroke="#ffffff" stroke-width="1.4"/><rect x="-3.2" y="-7.5" width="6.4" height="15" rx="3.2" transform="translate(67.0,38.7) rotate(-20)" fill="#8b0000" stroke="#ffffff" stroke-width="1.4"/><rect x="-3.2" y="-7.5" width="6.4" height="15" rx="3.2" transform="translate(77.0,42.7) rotate(-22)" fill="#8b0000" stroke="#ffffff" stroke-width="1.4"/><rect x="33" y="54" width="30" height="9" rx="4" fill="#8b0000" stroke="#ffffff" stroke-width="2.5"/><rect x="28" y="69" width="40" height="9" rx="1" fill="#000" stroke="#ffffff" stroke-width="2.5"/></svg>
+        <span>Braille Display</span>
+      </button>
+      <button class="mode-btn" type="button" data-mode="sixkey" aria-pressed="false">
+        <svg aria-hidden="true" focusable="false" viewBox="0 0 96 96"><rect x="17" y="18" width="62" height="44" rx="5" fill="none" stroke="#ffffff" stroke-width="2.5"/><rect x="23" y="24" width="50" height="32" rx="2" fill="#8b0000" stroke="#8b0000" stroke-width="2.5"/><path d="M8 66H88L93 76Q93 79 89 79H7Q3 79 3 76Z" fill="#000" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/><rect x="38" y="66" width="20" height="4" rx="2" fill="#ffffff" stroke="#ffffff" stroke-width="2.5"/></svg>
+        <span>Computer</span>
+      </button>
+      <button class="mode-btn" type="button" data-mode="tappable" aria-pressed="false">
+        <svg aria-hidden="true" focusable="false" viewBox="0 0 96 96"><rect x="24" y="6" width="42" height="76" rx="8" fill="none" stroke="#ffffff" stroke-width="2.5"/><rect x="38" y="11" width="14" height="3" rx="1" fill="#ffffff" stroke="#ffffff" stroke-width="2.5"/><circle cx="36" cy="28" r="6.5" fill="#ffffff" stroke="#ffffff" stroke-width="1"/><circle cx="36" cy="45" r="6.5" fill="#8b0000" stroke="#ffffff" stroke-width="1"/><circle cx="36" cy="62" r="6.5" fill="#8b0000" stroke="#ffffff" stroke-width="1"/><circle cx="54" cy="28" r="6.5" fill="#8b0000" stroke="#ffffff" stroke-width="1"/><circle cx="54" cy="45" r="6.5" fill="#8b0000" stroke="#ffffff" stroke-width="1"/><circle cx="54" cy="62" r="6.5" fill="#8b0000" stroke="#ffffff" stroke-width="1"/><path transform="translate(49,45)" d="M0 5a5 5 0 0 1 10 0v17l12 3q6 2 5 9l-3 14H4L-9 33q-2-7 5-5l4 4z" fill="#000" stroke="#FFC107" stroke-width="2.5" stroke-linejoin="round"/></svg>
+        <span>Touch Screen</span>
+      </button>
+    </div>
+
+    <div id="game-board" aria-live="polite">
+      <div
+        id="header"
+        class="row"
+        role="text"
+        aria-label="correct, guess, wrong"
+        aria-braillelabel="⠉⠕⠗⠗⠑⠉⠞⠀⠛⠥⠑⠎⠎⠀⠺⠗⠰⠛"
+      ></div>
+    </div>
+
+    <div id="status" tabindex="-1" hidden></div>
+
+
+    <div id="controls">
+      <label id="guess-label" for="guess-input" aria-hidden="true">⠛⠥⠑⠎⠎</label>
+
+      <input
+        id="guess-input"
+        type="text"
+        aria-label="guess"
+        aria-braillelabel="⠛⠥⠑⠎⠎"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+      />
+
+      <button
+        id="submit-btn"
+        aria-label="submit"
+        aria-braillelabel="⠎⠥⠃⠍⠊⠞"
+      >⠎⠥⠃⠍⠊⠞</button>
+    </div>
+
+    <!-- 6-KEY MODE: keyboard / braille-display chord entry. The cells are a
+         read-only visual preview (aria-hidden); changes are announced
+         through #sixkey-live instead. -->
+    <div id="sixkey-controls" hidden>
+      <div
+        id="sixkey-cells"
+        role="group"
+        aria-label="Six-key braille entry"
+        aria-describedby="sixkey-help"
+        tabindex="0"
+      >
+        <span class="cell" data-cell="0" aria-hidden="true">
+          <span class="dot dot-1" data-cell="0" data-dot="1"></span>
+          <span class="dot dot-2" data-cell="0" data-dot="2"></span>
+          <span class="dot dot-3" data-cell="0" data-dot="3"></span>
+          <span class="dot dot-4" data-cell="0" data-dot="4"></span>
+          <span class="dot dot-5" data-cell="0" data-dot="5"></span>
+          <span class="dot dot-6" data-cell="0" data-dot="6"></span>
+        </span>
+
+        <span class="cell" data-cell="1" aria-hidden="true">
+          <span class="dot dot-1" data-cell="1" data-dot="1"></span>
+          <span class="dot dot-2" data-cell="1" data-dot="2"></span>
+          <span class="dot dot-3" data-cell="1" data-dot="3"></span>
+          <span class="dot dot-4" data-cell="1" data-dot="4"></span>
+          <span class="dot dot-5" data-cell="1" data-dot="5"></span>
+          <span class="dot dot-6" data-cell="1" data-dot="6"></span>
+        </span>
+
+        <span class="cell" data-cell="2" aria-hidden="true">
+          <span class="dot dot-1" data-cell="2" data-dot="1"></span>
+          <span class="dot dot-2" data-cell="2" data-dot="2"></span>
+          <span class="dot dot-3" data-cell="2" data-dot="3"></span>
+          <span class="dot dot-4" data-cell="2" data-dot="4"></span>
+          <span class="dot dot-5" data-cell="2" data-dot="5"></span>
+          <span class="dot dot-6" data-cell="2" data-dot="6"></span>
+        </span>
+
+        <span class="cell" data-cell="3" aria-hidden="true">
+          <span class="dot dot-1" data-cell="3" data-dot="1"></span>
+          <span class="dot dot-2" data-cell="3" data-dot="2"></span>
+          <span class="dot dot-3" data-cell="3" data-dot="3"></span>
+          <span class="dot dot-4" data-cell="3" data-dot="4"></span>
+          <span class="dot dot-5" data-cell="3" data-dot="5"></span>
+          <span class="dot dot-6" data-cell="3" data-dot="6"></span>
+        </span>
+
+        <span class="cell" data-cell="4" aria-hidden="true">
+          <span class="dot dot-1" data-cell="4" data-dot="1"></span>
+          <span class="dot dot-2" data-cell="4" data-dot="2"></span>
+          <span class="dot dot-3" data-cell="4" data-dot="3"></span>
+          <span class="dot dot-4" data-cell="4" data-dot="4"></span>
+          <span class="dot dot-5" data-cell="4" data-dot="5"></span>
+          <span class="dot dot-6" data-cell="4" data-dot="6"></span>
+        </span>
+      </div>
+
+      <div id="sixkey-help" class="sr-only">Five cells. Hold S D F and J K L together to set dots, release to commit a cell. Arrow keys or Tab move between cells. Backspace clears the current cell. Enter submits.</div>
+
+      <div id="sixkey-live" class="sr-only" aria-live="polite"></div>
+
+      <div id="sixkey-actions">
+        <button id="sixkey-clear-btn" type="button">clear</button>
+        <button id="sixkey-submit-btn" type="button">submit</button>
+      </div>
+    </div>
+
+    <!-- TAPPABLE DOT MODE: touch / VoiceOver dot matrix. main.js decorates
+         each cell as a labeled group and each dot as a button. -->
+    <div id="tapdot-controls" hidden>
+      <div
+        id="tapdot-cells"
+        role="group"
+        aria-label="Tappable dot braille entry"
+        aria-describedby="tapdot-help"
+        tabindex="0"
+      >
+        <span class="cell tappable" data-cell="0">
+          <span class="dot dot-1" data-cell="0" data-dot="1"></span>
+          <span class="dot dot-2" data-cell="0" data-dot="2"></span>
+          <span class="dot dot-3" data-cell="0" data-dot="3"></span>
+          <span class="dot dot-4" data-cell="0" data-dot="4"></span>
+          <span class="dot dot-5" data-cell="0" data-dot="5"></span>
+          <span class="dot dot-6" data-cell="0" data-dot="6"></span>
+        </span>
+
+        <span class="cell tappable" data-cell="1">
+          <span class="dot dot-1" data-cell="1" data-dot="1"></span>
+          <span class="dot dot-2" data-cell="1" data-dot="2"></span>
+          <span class="dot dot-3" data-cell="1" data-dot="3"></span>
+          <span class="dot dot-4" data-cell="1" data-dot="4"></span>
+          <span class="dot dot-5" data-cell="1" data-dot="5"></span>
+          <span class="dot dot-6" data-cell="1" data-dot="6"></span>
+        </span>
+
+        <span class="cell tappable" data-cell="2">
+          <span class="dot dot-1" data-cell="2" data-dot="1"></span>
+          <span class="dot dot-2" data-cell="2" data-dot="2"></span>
+          <span class="dot dot-3" data-cell="2" data-dot="3"></span>
+          <span class="dot dot-4" data-cell="2" data-dot="4"></span>
+          <span class="dot dot-5" data-cell="2" data-dot="5"></span>
+          <span class="dot dot-6" data-cell="2" data-dot="6"></span>
+        </span>
+
+        <span class="cell tappable" data-cell="3">
+          <span class="dot dot-1" data-cell="3" data-dot="1"></span>
+          <span class="dot dot-2" data-cell="3" data-dot="2"></span>
+          <span class="dot dot-3" data-cell="3" data-dot="3"></span>
+          <span class="dot dot-4" data-cell="3" data-dot="4"></span>
+          <span class="dot dot-5" data-cell="3" data-dot="5"></span>
+          <span class="dot dot-6" data-cell="3" data-dot="6"></span>
+        </span>
+
+        <span class="cell tappable" data-cell="4">
+          <span class="dot dot-1" data-cell="4" data-dot="1"></span>
+          <span class="dot dot-2" data-cell="4" data-dot="2"></span>
+          <span class="dot dot-3" data-cell="4" data-dot="3"></span>
+          <span class="dot dot-4" data-cell="4" data-dot="4"></span>
+          <span class="dot dot-5" data-cell="4" data-dot="5"></span>
+          <span class="dot dot-6" data-cell="4" data-dot="6"></span>
+        </span>
+      </div>
+
+      <div id="tapdot-help" class="sr-only">Five cells. Swipe to a dot and double tap to raise or lower it. Then activate submit.</div>
+
+      <div id="tapdot-live" class="sr-only" aria-live="polite"></div>
+
+      <div id="tapdot-actions">
+        <button id="tapdot-clear-btn" type="button">clear</button>
+        <button id="tapdot-submit-btn" type="button">submit</button>
+      </div>
+    </div>
+
+    <div id="post-game-suggest" hidden>
+      <h2 id="suggest-heading">Suggest words for the game</h2>
+
+      <label id="suggest-label" for="suggest-input">
+        One or more words, separated by spaces or line breaks. Each is checked
+        against Grade 2 UEB braille translation and only sent if it comes out
+        to exactly 5 cells.
+      </label>
+
+      <textarea
+        id="suggest-input"
+        rows="4"
+        placeholder="e.g. planet roughly spiritual"
+        aria-label="Suggest words for the game"
+        autocapitalize="off"
+        spellcheck="false"
+      ></textarea>
+
+      <button id="suggest-submit-btn" type="button">Send suggestions</button>
+
+      <div id="suggest-feedback" role="status" aria-live="polite"></div>
+    </div>
+
+    <div id="debug-log" role="log" aria-live="polite" aria-label="Diagnostics"></div>
+
+    <section id="about">
+      <h2>Contractable: A Daily Word Puzzle for Contracted Braille</h2>
+      <p>Contractable is a free daily word game built for braille readers, inspired by Wordle but designed around Grade 2 Unified English Braille (UEB) — the contracted braille system used by fluent braille readers worldwide. Instead of guessing individual letters, players guess five-cell braille words using standard UEB contractions, the same shorthand symbols found in braille textbooks, signage, and everyday braille reading materials.</p>
+      <p>Each day brings a new contracted braille word to solve. Contractable works directly with refreshable braille displays and screen readers like VoiceOver, making it one of the few word games designed accessibility-first rather than retrofitted for accessibility afterward. Every interaction — from entering guesses to reading results — is built to work naturally for braille display users and screen reader users alike.</p>
+      <p>The game is ideal for braille learners practicing Grade 2 contractions, teachers of the visually impaired (TVIs) looking for classroom warm-up activities, transcribers maintaining contraction fluency, and sighted developers curious how contracted braille compares to print English. Six guesses, one word a day, and immediate feedback on which contractions and cells are correct.</p>
+      <p>Whether you're a longtime braille reader or just discovering how contracted braille works, Contractable offers a quick, engaging way to build contraction recognition skills one puzzle at a time.</p>
+    </section>
+  </div>
+
+  <!-- Test copy only: separate saved game, so testing never uses up live guesses -->
+  <script>
+  ["getItem", "setItem", "removeItem"].forEach(function (name) {
+    var real = Storage.prototype[name];
+    Storage.prototype[name] = function (key, value) { return real.call(this, "test_" + key, value); };
+  });
+  </script>
+  <script src="main.js"></script>
+  <script src="matrix.js"></script>
+  <script src="matrix-subtitles.js"></script>
+</body>
+</html>

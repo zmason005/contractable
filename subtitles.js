@@ -8,11 +8,7 @@
 
   const style = document.createElement("style");
   style.textContent = `
-    #sub-preview { display: grid; grid-auto-flow: column; grid-template-rows: auto auto; justify-content: center; column-gap: .5rem; row-gap: .3rem; margin-top: 1rem; overflow-x: auto; }
-    .sub-cell { grid-row: 1; display: grid; grid-template: repeat(3, .55rem) / repeat(2, .55rem); grid-auto-flow: column; gap: .2rem; justify-content: center; min-width: 2.2rem; }
-    .sub-dot { border-radius: 50%; background: #442222; }
-    .sub-dot.on { background: #fff; }
-    .sub-label { grid-row: 2; text-align: center; color: #ffd700; padding-top: .25rem; border-top: 2px solid transparent; }
+    .sub-label { text-align: center; color: #ffd700; padding-top: .25rem; border-top: 2px solid transparent; }
     .sub-label.pending { color: #bbb; font-size: .75rem; max-width: 2.6rem; }
     .sub-label.multi { border-top-color: #ffd700; }
     .sub-under { position: relative; height: 2.6em; pointer-events: none; }
@@ -21,7 +17,7 @@
     #sub-toggle-wrap { margin-top: .75rem; text-align: center; }
     #sub-toggle { font: inherit; font-family: sans-serif; font-size: .9rem; background: #000; color: #fff; border: .08rem solid #777; padding: .35em .9em; cursor: pointer; }
     #sub-toggle[data-on="true"] { border: .125rem solid #FFC107; font-weight: bold; }
-    body:not(.subs-on) #sub-preview, body:not(.subs-on) .sub-under { display: none; }
+    body:not(.subs-on) .sub-under { display: none; }
 `;
   document.head.appendChild(style);
 
@@ -104,12 +100,6 @@ function decodeCells(brl) {
 }
 
 
-  const input = document.getElementById("guess-input");
-  const preview = document.createElement("div");
-  preview.id = "sub-preview";
-  preview.setAttribute("aria-hidden", "true");
-  document.getElementById("controls").appendChild(preview);
-
   // On/off button, off until the player turns it on
   const SUBS_KEY = "contractable_subtitles";
   let enabled = false;
@@ -123,36 +113,6 @@ function decodeCells(brl) {
   document.getElementById("mode-toggle-wrap").insertAdjacentElement("afterend", toggleWrap);
 
   let bank = [];
-  const toBraille = new Map(); // braille ASCII or Unicode -> Unicode cell
-  let worker = null;
-  let latest = 0;
-  let timer;
-
-  function draw(brl, parts) {
-    preview.textContent = "";
-    let column = 1;
-    for (const ch of brl) {
-      const cell = document.createElement("span");
-      cell.className = "sub-cell";
-      cell.style.gridColumn = column++;
-      const bits = ch.codePointAt(0) - 0x2800;
-      for (let d = 0; d < 6; d++) {
-        const dot = document.createElement("span");
-        dot.className = "sub-dot" + (bits & (1 << d) ? " on" : "");
-        cell.appendChild(dot);
-      }
-      preview.appendChild(cell);
-    }
-    column = 1;
-    for (const part of parts) {
-      const label = document.createElement("span");
-      label.className = "sub-label" + (part.cells.length > 1 ? " multi" : "") + (part.pending ? " pending" : "");
-      label.style.gridColumn = column + " / span " + part.cells.length;
-      label.textContent = part.print;
-      column += part.cells.length;
-      preview.appendChild(label);
-    }
-  }
 
   // Blank cells get no label
   function decode(brl) {
@@ -160,48 +120,9 @@ function decodeCells(brl) {
       piece === "\u2800" ? [{ cells: piece, print: "" }] : decodeCells(piece));
   }
 
-  function show(print, brl) {
-    draw(brl, splitWord(print, brl) || decode(brl));
-  }
-
-  function getWorker() {
-    if (worker) return worker;
-    worker = new Worker("louis-worker.js");
-    worker.onmessage = evt => {
-      const data = evt.data || {};
-      if (data.log || data.id !== latest) return;
-      const result = data.ok && data.results[0];
-      if (result && result.brl) show(result.word, result.brl);
-    };
-    return worker;
-  }
-
-  // Reads the box the same way main.js does: letters/digits are print,
-  // anything else is braille.
-  function update() {
-    const text = input.value.trim();
-    const id = ++latest;
-    preview.textContent = "";
-    if (!enabled || !text) return;
-
-    if (/^[A-Za-z0-9]+$/.test(text)) {
-      const print = text.toLowerCase();
-      const known = bank.find(w => w.print.toLowerCase() === print);
-      if (known) show(print, known.brlunicode);
-      else if (/^[a-z]+$/.test(print)) getWorker().postMessage({ id, words: [print] });
-    } else {
-      const cells = Array.from(text, ch => toBraille.get(ch));
-      if (cells.some(c => !c)) return;
-      const brl = cells.join("");
-      const known = bank.find(w => w.brlunicode === brl);
-      if (known) show(known.print, brl);
-      else draw(brl, decode(brl));
-    }
-  }
-
-  // 6-key and tappable dot: labels in their own strip under the entry cells
+  // All three modes: labels in their own strip under the cells
   const BITS = [1, 2, 4, 8, 16, 32]; // dot 1 ... dot 6
-  const entryViews = ["sixkey-cells", "tapdot-cells"].map(id => {
+  const entryViews = ["standard-cells", "sixkey-cells", "tapdot-cells"].map(id => {
     const cells = document.getElementById(id);
     const strip = document.createElement("div");
     strip.className = "sub-under";
@@ -218,7 +139,8 @@ function decodeCells(brl) {
       const origin = strip.getBoundingClientRect();
       if (!origin.width) return; // mode is hidden
       const known = bank.find(w => w.brlunicode === brl);
-      const parts = (known && splitWord(known.print, brl)) || decode(brl);
+      const print = known ? known.print : cells.dataset.print; // standard mode supplies typed print
+      const parts = (print && splitWord(print, brl.replace(/\u2800+$/, ""))) || decode(brl);
       let index = 0;
       for (const part of parts) {
         const first = cellEls[index].getBoundingClientRect();
@@ -233,7 +155,7 @@ function decodeCells(brl) {
         strip.appendChild(label);
       }
     }
-    new MutationObserver(render).observe(cells, { subtree: true, attributes: true, attributeFilter: ["class"] });
+    new MutationObserver(render).observe(cells, { subtree: true, attributes: true, attributeFilter: ["class", "data-print"] });
     new ResizeObserver(render).observe(cells); // mode shown, rotation
     return render;
   });
@@ -242,8 +164,6 @@ function decodeCells(brl) {
     toggle.textContent = "Print subtitles: " + (enabled ? "on" : "off");
     toggle.dataset.on = String(enabled);
     document.body.classList.toggle("subs-on", enabled);
-    if (enabled) getWorker(); // load the translator only when wanted
-    update();
     entryViews.forEach(render => render());
   }
   toggle.addEventListener("click", () => {
@@ -254,23 +174,8 @@ function decodeCells(brl) {
 
   applyToggle();
 
-  input.addEventListener("input", () => {
-    clearTimeout(timer);
-    timer = setTimeout(update, 120);
-  });
-  // A submit or a new day changes the board and empties the box without an input event
-  new MutationObserver(update).observe(document.getElementById("game-board"), { childList: true });
-
-  Promise.all([
-    fetch("daily-word4.json").then(r => r.json()),
-    fetch("brlunicode-mapping.json").then(r => r.json())
-  ]).then(([words, mapping]) => {
+  fetch("daily-word4.json").then(r => r.json()).then(words => {
     bank = words;
-    mapping.forEach(m => {
-      if (!m.unicodeChar) return;
-      toBraille.set(m.unicodeChar, m.unicodeChar);
-      if (m.printAscii) toBraille.set(m.printAscii, m.unicodeChar);
-    });
     applyToggle();
   }).catch(() => {});
   })();
