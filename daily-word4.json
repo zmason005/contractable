@@ -11323,5 +11323,25 @@
     "id": 2265,
     "print": "forground",
     "brlunicode": "⠿⠛⠗⠨⠙"
+  },
+  {
+    "id": 2266,
+    "print": "manned",
+    "brlunicode": "⠍⠁⠝⠝⠫"
+  },
+  {
+    "id": 2267,
+    "print": "mapped",
+    "brlunicode": "⠍⠁⠏⠏⠫"
+  },
+  {
+    "id": 2268,
+    "print": "lurched",
+    "brlunicode": "⠇⠥⠗⠡⠫"
+  },
+  {
+    "id": 2269,
+    "print": "lurching",
+    "brlunicode": "⠇⠥⠗⠡⠬"
   }
 ]
