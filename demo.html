@@ -29,12 +29,11 @@
   <div class="app-container">
 
     <h1
+      role="text"
       aria-label="CONTRACTABLE"
       aria-braillelabel="⠠⠠⠒⠞⠗⠁⠉⠞⠁⠃⠇⠑"
-      aria-roledescription="heading level 1"
-      aria-brailleroledescription="⠠⠓⠼⠁"
     >
-      <span id="heading-cells" aria-hidden="true"></span>
+      ⠠⠠⠒⠞⠗⠁⠉⠞⠁⠃⠇⠑
     </h1>
 
     <div id="instructions-toggle-wrap">
@@ -42,6 +41,9 @@
         id="instructions-btn"
         class="instructions-toggle"
         type="button"
+        role="text"
+        aria-label="Show Instructions, button, collapsed"
+        aria-braillelabel="⠠⠩⠪⠀⠠⠔⠌⠗⠥⠉⠰⠝⠎⠀⠃⠞⠝⠀⠠⠉⠕⠇⠇⠁⠏⠎⠫"
         aria-expanded="false"
         aria-controls="instructions-panel"
       >Show Instructions</button>
@@ -101,6 +103,9 @@
       <button
         type="button"
         class="instructions-toggle"
+        role="text"
+        aria-label="Hide Instructions, button, expanded"
+        aria-braillelabel="⠠⠓⠊⠙⠑⠀⠠⠔⠌⠗⠥⠉⠰⠝⠎⠀⠃⠞⠝⠀⠠⠑⠭⠏⠯⠫"
         aria-expanded="true"
         aria-controls="instructions-panel"
       >Hide Instructions</button>
@@ -118,20 +123,7 @@
 
     <div id="status" tabindex="-1" hidden></div>
 
-    <div id="mode-toggle-wrap" role="group" aria-label="Entry mode">
-      <button class="mode-btn" type="button" data-mode="standard" aria-pressed="true">
-        <svg aria-hidden="true" focusable="false" viewBox="0 0 96 96"><path d="M5 24H32Q35 17 48 17Q61 17 64 24H91Q94 24 94 28L95 74Q95 78 91 78H5Q1 78 1 74L2 28Q2 24 5 24Z" fill="#000" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/><circle cx="39" cy="21.5" r="1" fill="#ffffff"/><circle cx="43" cy="21.5" r="1" fill="#ffffff"/><circle cx="47" cy="21.5" r="1" fill="#ffffff"/><circle cx="51" cy="21.5" r="1" fill="#ffffff"/><circle cx="55" cy="21.5" r="1" fill="#ffffff"/><circle cx="59" cy="21.5" r="1" fill="#ffffff"/><circle cx="39" cy="25.5" r="1" fill="#ffffff"/><circle cx="43" cy="25.5" r="1" fill="#ffffff"/><circle cx="47" cy="25.5" r="1" fill="#ffffff"/><circle cx="51" cy="25.5" r="1" fill="#ffffff"/><circle cx="55" cy="25.5" r="1" fill="#ffffff"/><circle cx="59" cy="25.5" r="1" fill="#ffffff"/><rect x="-3.2" y="-7.5" width="6.4" height="15" rx="3.2" transform="translate(9.9,42.9) rotate(22)" fill="#8b0000" stroke="#ffffff" stroke-width="1.4"/><rect x="-3.2" y="-7.5" width="6.4" height="15" rx="3.2" transform="translate(19.9,38.7) rotate(20)" fill="#8b0000" stroke="#ffffff" stroke-width="1.4"/><rect x="-3.2" y="-7.5" width="6.4" height="15" rx="3.2" transform="translate(27.6,38.5) rotate(19)" fill="#8b0000" stroke="#ffffff" stroke-width="1.4"/><rect x="-3.2" y="-7.5" width="6.4" height="15" rx="3.2" transform="translate(34.9,41.4) rotate(18)" fill="#8b0000" stroke="#ffffff" stroke-width="1.4"/><rect x="-3.2" y="-7.5" width="6.4" height="15" rx="3.2" transform="translate(51.7,41.4) rotate(-18)" fill="#8b0000" stroke="#ffffff" stroke-width="1.4"/><rect x="-3.2" y="-7.5" width="6.4" height="15" rx="3.2" transform="translate(59.4,38.5) rotate(-19)" fill="#8b0000" stroke="#ffffff" stroke-width="1.4"/><rect x="-3.2" y="-7.5" width="6.4" height="15" rx="3.2" transform="translate(67.0,38.7) rotate(-20)" fill="#8b0000" stroke="#ffffff" stroke-width="1.4"/><rect x="-3.2" y="-7.5" width="6.4" height="15" rx="3.2" transform="translate(77.0,42.7) rotate(-22)" fill="#8b0000" stroke="#ffffff" stroke-width="1.4"/><rect x="33" y="54" width="30" height="9" rx="4" fill="#8b0000" stroke="#ffffff" stroke-width="2.5"/><rect x="28" y="69" width="40" height="9" rx="1" fill="#000" stroke="#ffffff" stroke-width="2.5"/></svg>
-        <span>Braille Display</span>
-      </button>
-      <button class="mode-btn" type="button" data-mode="sixkey" aria-pressed="false">
-        <svg aria-hidden="true" focusable="false" viewBox="0 0 96 96"><rect x="17" y="18" width="62" height="44" rx="5" fill="none" stroke="#ffffff" stroke-width="2.5"/><rect x="23" y="24" width="50" height="32" rx="2" fill="#8b0000" stroke="#8b0000" stroke-width="2.5"/><path d="M8 66H88L93 76Q93 79 89 79H7Q3 79 3 76Z" fill="#000" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/><rect x="38" y="66" width="20" height="4" rx="2" fill="#ffffff" stroke="#ffffff" stroke-width="2.5"/></svg>
-        <span>Computer</span>
-      </button>
-      <button class="mode-btn" type="button" data-mode="tappable" aria-pressed="false">
-        <svg aria-hidden="true" focusable="false" viewBox="0 0 96 96"><rect x="24" y="6" width="42" height="76" rx="8" fill="none" stroke="#ffffff" stroke-width="2.5"/><rect x="38" y="11" width="14" height="3" rx="1" fill="#ffffff" stroke="#ffffff" stroke-width="2.5"/><circle cx="36" cy="28" r="6.5" fill="#ffffff" stroke="#ffffff" stroke-width="1"/><circle cx="36" cy="45" r="6.5" fill="#8b0000" stroke="#ffffff" stroke-width="1"/><circle cx="36" cy="62" r="6.5" fill="#8b0000" stroke="#ffffff" stroke-width="1"/><circle cx="54" cy="28" r="6.5" fill="#8b0000" stroke="#ffffff" stroke-width="1"/><circle cx="54" cy="45" r="6.5" fill="#8b0000" stroke="#ffffff" stroke-width="1"/><circle cx="54" cy="62" r="6.5" fill="#8b0000" stroke="#ffffff" stroke-width="1"/><path transform="translate(49,45)" d="M0 5a5 5 0 0 1 10 0v17l12 3q6 2 5 9l-3 14H4L-9 33q-2-7 5-5l4 4z" fill="#000" stroke="#FFC107" stroke-width="2.5" stroke-linejoin="round"/></svg>
-        <span>Touch Screen</span>
-      </button>
-    </div>
+    <div id="mode-toggle-wrap"></div>
 
     <div id="controls">
       <label id="guess-label" for="guess-input" aria-hidden="true">⠛⠥⠑⠎⠎</label>
@@ -148,8 +140,9 @@
 
       <button
         id="submit-btn"
-        aria-label="submit"
-        aria-braillelabel="⠎⠥⠃⠍⠊⠞"
+        role="text"
+        aria-label="submit, button"
+        aria-braillelabel="⠎⠥⠃⠍⠊⠞⠀⠃⠞⠝"
       >⠎⠥⠃⠍⠊⠞</button>
     </div>
 
@@ -326,9 +319,49 @@
     var real = Storage.prototype[name];
     Storage.prototype[name] = function (key, value) { return real.call(this, "test_" + key, value); };
   });
+  localStorage.setItem("contractable_input_mode", "standard");
   </script>
   <script src="main.js"></script>
   <script src="matrix.js"></script>
   <script src="matrix-subtitles.js"></script>
+  <!-- Test: keep the braille and spoken labels in step with the button state -->
+  <script>
+  (function () {
+    var LABELS = {
+      "false": { speech: "Show Instructions, button, collapsed", braille: "⠠⠩⠪⠀⠠⠔⠌⠗⠥⠉⠰⠝⠎⠀⠃⠞⠝⠀⠠⠉⠕⠇⠇⠁⠏⠎⠫" },
+      "true": { speech: "Hide Instructions, button, expanded", braille: "⠠⠓⠊⠙⠑⠀⠠⠔⠌⠗⠥⠉⠰⠝⠎⠀⠃⠞⠝⠀⠠⠑⠭⠏⠯⠫" }
+    };
+    document.querySelectorAll(".instructions-toggle").forEach(function (btn) {
+      function update() {
+        var row = LABELS[btn.getAttribute("aria-expanded")];
+        btn.setAttribute("aria-label", row.speech);
+        btn.setAttribute("aria-braillelabel", row.braille);
+      }
+      new MutationObserver(update).observe(btn, { attributes: true, attributeFilter: ["aria-expanded"] });
+      update();
+    });
+  })();
+  </script>
+  <!-- Test: braille versions of game messages that main.js writes in print -->
+  <script>
+  (function () {
+    var MESSAGES = {
+      "Not in word list.": "⠠⠝⠀⠔⠀⠘⠺⠀⠇⠊⠌⠲"
+    };
+    var status = document.getElementById("status");
+    new MutationObserver(function () {
+      var text = status.textContent;
+      var braille = MESSAGES[text];
+      if (braille) {
+        status.setAttribute("role", "text");
+        status.setAttribute("aria-label", text + " Button.");
+        status.setAttribute("aria-braillelabel", braille);
+      } else {
+        status.removeAttribute("aria-label");
+        status.removeAttribute("aria-braillelabel");
+      }
+    }).observe(status, { childList: true });
+  })();
+  </script>
 </body>
 </html>
