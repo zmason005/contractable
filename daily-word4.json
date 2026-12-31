@@ -11343,5 +11343,30 @@
     "id": 2269,
     "print": "lurching",
     "brlunicode": "⠇⠥⠗⠡⠬"
+  },
+  {
+    "id": 2270,
+    "print": "stopper",
+    "brlunicode": "⠌⠕⠏⠏⠻"
+  },
+  {
+    "id": 2271,
+    "print": "stomped",
+    "brlunicode": "⠌⠕⠍⠏⠫"
+  },
+  {
+    "id": 2272,
+    "print": "stomping",
+    "brlunicode": "⠌⠕⠍⠏⠬"
+  },
+  {
+    "id": 2273,
+    "print": "stumped",
+    "brlunicode": "⠌⠥⠍⠏⠫"
+  },
+  {
+    "id": 2274,
+    "print": "stumping",
+    "brlunicode": "⠌⠥⠍⠏⠬"
   }
 ]

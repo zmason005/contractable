@@ -1,6 +1,1 @@
-stopper
-stomped
-stomping
-stopped
-stumped
-stumping
+stopped ⠌⠕⠏⠏⠫  # duplicate print
