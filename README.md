@@ -1,65 +1,83 @@
-Braille Wordle
+# CONTRACTABLE™
 
-Braille Wordle is a braille-first word game designed specifically for braille display users. Unlike visual-first games with accessibility layered on later, this project treats braille as the primary interface, with ASCII acting only as an interchange format.
+A free daily word game for contracted braille.
 
-The game uses Grade 2 Braille logic, supports contractions via a mapping table, and prioritizes predictable screen reader behavior over visual polish.
+**Play it at [contractable.braillefirst.com](https://contractable.braillefirst.com).**
 
-Design Principles
+CONTRACTABLE gives you six tries to find a hidden five-cell word in Grade 2 Unified English Braille (UEB). You compare braille dots, not print letters. It is built first for people who use refreshable braille displays and screen readers.
 
-Braille-first, not screen-first
+CONTRACTABLE is a BrailleFirst project by Zachary Mason.
 
-ASCII is an interchange format, not a user-facing abstraction
+## How to play
 
-Predictable focus movement is more important than visual animation
+1. Enter a word that is exactly five braille cells long. You can type letters or braille.
+2. Submit your guess.
+3. Use the feedback to plan your next guess.
 
-Silence is better than surprise
+Each row on the gameboard has three groups:
 
-Accessibility behavior is part of game logic, not decoration
+- **correct:** dots that are in the answer
+- **guess:** the word you entered
+- **wrong:** dots that are not in the answer
 
-How It Works
+The correct and wrong groups build up as you guess. A new word appears each day at midnight in your own time zone.
 
-All user input is lowercase ASCII originating from a braille display
+The game's instructions list which kinds of words can be answers. For example, plurals and proper nouns are not used.
 
-A single mapping file (braille-ascii-map.json) defines valid symbols
+## Ways to enter a word
 
-Input is converted into braille dot patterns for comparison
+- **Braille Display:** type with a braille display or any keyboard.
+- **Computer:** use the S, D, F, J, K and L keys as a six-key braille keyboard.
+- **Touch Screen:** tap dots to raise or lower them.
 
-The game compares dot overlap, not letters
+You can also turn on print subtitles, which show the print letters or contraction under each braille cell.
 
-Exactly two status messages exist: win and lose
+## Accessibility
 
-Status Messages
+Braille and screen reader use shape every design decision:
 
-Win: ,,y ,,w96
+- Guess feedback is sent to braille displays as braille dots, and never relies on color alone.
+- Focus moves in a predictable order.
+- Changes are tested on an iPhone with Safari and VoiceOver.
 
-Lose: ,sory1 ! ~w 0 <word>
+See [accessibility.md](accessibility.md) for details and known limitations. If something does not work with your setup, please [open an issue](https://github.com/zmason005/contractable/issues). Include your device, browser, screen reader and braille display.
 
-Status messages:
+## Suggest a word
 
-Appear only at game conclusion
+Use the "Suggest words for the game" form on the game page. It checks that each word is exactly five cells in Grade 2 UEB before sending it.
 
-Are announced once
+Please open an issue before writing any code, so we can agree on the change first. See [contribute.md](contribute.md) for the terms.
 
-Receive programmatic focus
+## How it is built
 
-Project Status
+CONTRACTABLE is a static website made with HTML, CSS and JavaScript, hosted on GitHub Pages. Braille translation uses [liblouis](https://github.com/liblouis/liblouis), which runs in the player's browser.
 
-This repository represents Braille Wordle v1.
+| File or folder | What it does |
+|---|---|
+| `index.html`, `styles.css` | Game page and its appearance |
+| `main.js` | Game logic |
+| `subtitles.js` | Print subtitles |
+| `daily-word4.json` | Word bank |
+| `brlunicode-mapping.json` | Matches braille characters to their dots |
+| `louis-worker.js`, `easy-api-patched.js` | Connect the game to liblouis |
+| `scripts/`, `tools/`, `.github/workflows/` | Add new words and post yesterday's word to Facebook |
+| `tutorial/` | Interactive tutorial (in progress) |
+| `demo/` | Recorder for making demonstration videos |
 
-Core gameplay, accessibility behavior, focus handling, and messaging are feature-locked. New ideas belong in a future version.
+To add words to the word bank, see [README-WORDS.md](README-WORDS.md).
 
-Files
+### Run it on your own computer
 
-index.html – Minimal UI and accessibility scaffolding
+From the project folder, run:
 
-main.js – Game logic and accessibility behavior
+```
+python3 -m http.server 8000
+```
 
-braille-ascii-map.json – Single source of truth for symbols
+Then open `http://127.0.0.1:8000` in a browser. You need an internet connection for braille translation.
 
-accessibility.md – Accessibility design decisions
+## License
 
-CONTRIBUTING.md – Contribution guidelines
+Copyright © 2026-2027 Zachary Mason. All rights reserved, except for third-party and open-source parts. You may play the game for free. See [LICENSE.md](LICENSE.md) for the full terms.
 
-License
-
-MIT License. See LICENSE.md.
+CONTRACTABLE is an independent project. It is not affiliated with the developers of liblouis or any other third party named here.

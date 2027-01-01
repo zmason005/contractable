@@ -1,66 +1,40 @@
-# Contributing to Braille Wordle
-Thank you for your interest in Braille Wordle. This project has strong architectural and accessibility constraints. Please read carefully before contributing.
+# Contributing to CONTRACTABLE
 
-Philosophy
+Thank you for your interest in CONTRACTABLE. Feedback from braille readers is the most useful contribution you can make.
 
-Braille Wordle is:
+## Report a problem or share feedback
 
-Braille-first
+[Open an issue](https://github.com/zmason005/contractable/issues) and include:
 
-Accessibility-driven
+- what you did, what you expected and what happened
+- your device and browser
+- your screen reader, if you use one
+- your braille display and its braille table setting, if you use one
+- the entry mode you were using: Braille Display, Computer or Touch Screen
 
-Intentionally minimal
+## Suggest a word
 
-Contributions that add complexity without improving braille usability will not be accepted.
+Use the "Suggest words for the game" form at [contractable.braillefirst.com](https://contractable.braillefirst.com). Words must be exactly five cells in Grade 2 Unified English Braille. The instructions on the game page list which kinds of words are accepted.
 
-Feature Lock
+## Offer code or writing
 
-Version 1 behavior is locked. This includes:
+CONTRACTABLE is not an open-source project, although some of its parts are. See [LICENSE.md](LICENSE.md).
 
-Input format
+Please open an issue and wait for a reply before you start work. Pull requests that were not agreed on first may be closed.
 
-Mapping model
+Changes are more likely to be accepted if they:
 
-Status messages
+- work with a braille display and a screen reader, not only on screen
+- keep focus order and announcements predictable
+- keep all three entry modes working
+- explain how they affect accessibility and how you tested them
 
-Focus behavior
+### Terms for contributions
 
-Game flow
+You keep the copyright in your work. Include this statement in your pull request:
 
-Bug fixes are welcome. Feature changes require a version proposal.
+> I created this contribution, or I have the right to submit it. I give Zachary Mason permanent, worldwide, royalty-free, non-exclusive permission to use, change, share, sell and license it as part of CONTRACTABLE and related projects, under any terms.
 
-What We Welcome
+Changes to `easy-api-patched.js` or `louis-worker.js` are an exception. They are accepted under GPL-3.0, the license of those files, and do not need the statement.
 
-Bug fixes
-
-Documentation improvements
-
-Accessibility testing feedback
-
-Code clarity improvements that do not alter behavior
-
-What We Do Not Accept
-
-New status messages
-
-Visual-only features
-
-Additional ARIA announcements
-
-Unicode braille input
-
-Silent behavior changes
-
-How to Contribute
-
-Fork the repository
-
-Create a clearly named branch
-
-Make your changes
-
-Document your reasoning
-
-Submit a pull request
-
-Accessibility impact must be explained in every PR.
+Please say if any part of your contribution was made with AI tools or came from someone else's work.

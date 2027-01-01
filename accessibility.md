@@ -1,55 +1,42 @@
-# Accessibility Statement — Braille Wordle
+# CONTRACTABLE accessibility
 
-Braille Wordle is designed to be **natively accessible**, not visually adapted.
+CONTRACTABLE is built first for people who read braille on a refreshable display and use a screen reader. This page describes what works now and what does not.
 
-Accessibility is a **core requirement**, not a feature.
+## What the game supports
 
----
+**Braille output**
 
-## ♿ Accessibility Goals
+- Guesses and feedback are sent to braille displays as braille dot patterns.
+- Each row gives the correct dots, your guess and the wrong dots, in that order.
 
-- Full usability without vision
-- Native support for Braille readers
-- Compatibility with assistive technologies
-- Keyboard-only operation
+**Entering a guess**
 
----
+- **Braille Display:** type letters or braille into a standard edit field.
+- **Computer:** use S, D, F, J, K and L as a six-key braille keyboard. Arrow keys or Tab move between cells, Backspace clears a cell and Enter submits.
+- **Touch Screen:** each cell is a labeled group, and each dot is a button announced as raised or not raised.
 
-## 🧩 Key Accessibility Features
+**Screen reader behavior**
 
-### Braille-First Design
-- All gameplay uses Unicode Braille characters
-- Dot-level logic replaces visual color cues
-- No reliance on letters for correctness
+- Focus moves to the new row after a guess, and to the result when the game ends.
+- Six-key and touch entry announce changes as you make them.
+- Decorative items and duplicate visual content are hidden from screen readers.
 
-### Assistive Technology Support
-- Screen readers announce game state changes
-- Refreshable Braille displays show real Braille
-- ARIA live regions used for feedback
+**Visual display**
 
-### Input
-- Direct Unicode Braille input supported
-- No mouse required
-- Predictable focus order
+- Correct and wrong dots appear in separate, labeled columns, so color is not the only cue.
+- Optional print subtitles show the letters or contraction under each braille cell.
 
----
+## Known limitations
 
-## 🚧 Known Limitations (Prototype)
+- **Speech without a braille display:** after a guess, the row is announced only by its number. The feedback itself is available in braille, but not yet in speech.
+- **Recent iOS versions:** some braille may be missing or wrong on a braille display connected to an iPhone. Results can depend on the braille table selected in VoiceOver. A version of the game for iPhone is being tested.
+- **Tutorial:** an interactive tutorial is in progress.
+- **Braille codes:** the game uses Grade 2 Unified English Braille only.
 
-- No tutorial yet
-- Limited word list
-- No difficulty settings
-- No alternative Braille codes (e.g., Nemeth)
+## How it is tested
 
-These are planned improvements.
+Testing is done mainly on an iPhone with Safari, VoiceOver and a refreshable braille display. Other combinations may behave differently, and reports about them are especially welcome.
 
----
+## Report a barrier
 
-## 📣 Feedback
-
-Accessibility feedback—especially from Braille readers—is highly encouraged.
-
-If something does not work as expected, please open an issue with:
-- Your assistive technology
-- Browser
-- Description of the issue
+Please [open an issue](https://github.com/zmason005/contractable/issues) with your device, browser, screen reader, braille display and braille table, and describe what happened.
