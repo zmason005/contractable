@@ -1,0 +1,12 @@
+# Publish only what players need. Block everything, then allow:
+/*
+!/index.html
+!/styles.css
+!/*.js
+!/daily-word4.json
+!/brlunicode-mapping.json
+!/robots.txt
+!/sitemap.xml
+!/LICENSE*
+!/demo/
+!/tutorial/
